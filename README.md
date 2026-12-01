@@ -14,17 +14,19 @@ Diseño de la nueva interfaz (bocetos del rediseño; la app actual todavía usa 
 
 ![Resultados en directo](docs/capturas/diseno-resultados.png)
 
-| Competiciones | Datos básicos |
-| --- | --- |
-| ![Lista de competiciones](docs/capturas/diseno-competiciones.png) | ![Datos básicos de la competición](docs/capturas/diseno-datos-basicos.png) |
+<table>
+<tr><th>Competiciones</th><th>Datos básicos</th></tr>
+<tr><td><img src="docs/capturas/diseno-competiciones.png" alt="Lista de competiciones" width="420"></td><td><img src="docs/capturas/diseno-datos-basicos.png" alt="Datos básicos de la competición" width="420"></td></tr>
+</table>
 
 ![Equipos inscritos](docs/capturas/diseno-parejas.png)
 
 **Móvil: participante, monitor y público**
 
-| Vías | Clasificación | Monitor | Público |
-| --- | --- | --- | --- |
-| ![Vías del participante](docs/capturas/diseno-movil-vias.png) | ![Clasificación del participante](docs/capturas/diseno-movil-participante.png) | ![Registro del monitor](docs/capturas/diseno-movil-monitor.png) | ![Clasificación pública](docs/capturas/diseno-movil-publico.png) |
+<table>
+<tr><th>Vías</th><th>Clasificación</th><th>Monitor</th><th>Público</th></tr>
+<tr><td><img src="docs/capturas/diseno-movil-vias.png" alt="Vías del participante" width="200"></td><td><img src="docs/capturas/diseno-movil-participante.png" alt="Clasificación del participante" width="200"></td><td><img src="docs/capturas/diseno-movil-monitor.png" alt="Registro del monitor" width="200"></td><td><img src="docs/capturas/diseno-movil-publico.png" alt="Clasificación pública" width="200"></td></tr>
+</table>
 
 ## Funcionalidades
 
