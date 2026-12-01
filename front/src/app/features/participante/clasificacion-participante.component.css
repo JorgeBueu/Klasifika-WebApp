@@ -1,0 +1,24 @@
+.sen-conexion {
+  margin: 0 0 var(--esp-3);
+  color: var(--texto-suave);
+  font-size: var(--letra-pequena);
+}
+
+h1 {
+  margin: 0 0 var(--esp-3);
+  font-size: var(--letra-titulo);
+  color: var(--principal);
+}
+
+p {
+  margin: 0;
+}
+
+.aviso-atencion {
+  margin-bottom: var(--esp-4);
+}
+
+.oculta {
+  font-weight: 600;
+  line-height: 1.4;
+}

@@ -1,0 +1,72 @@
+.entrada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--letra-titulo);
+}
+
+.explicacion,
+.ayuda {
+  margin: 0;
+  color: var(--texto-suave);
+  line-height: 1.4;
+}
+
+.aviso-error {
+  line-height: 1.4;
+}
+
+.equipo-info {
+  gap: var(--esp-1);
+}
+
+.equipo-info .superior {
+  margin: 0;
+  font-size: var(--letra-pequena);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.equipo-info h1 {
+  font-size: var(--cifra-codigo);
+  color: var(--principal);
+}
+
+.categoria,
+.integrantes {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--letra-media);
+}
+
+.estas-como {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.enlace,
+.acceso-organizacion {
+  min-height: var(--alto-tactil);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  color: var(--principal);
+  font-size: var(--letra-boton-movil);
+  font-weight: 600;
+  text-decoration: underline;
+}

@@ -1,0 +1,26 @@
+<div class="pagina">
+  <div class="cabecera">
+    <div class="marca logo">{{ 'marca.inicio' | t }}<span>{{ 'marca.fin' | t }}</span></div>
+  </div>
+  <form class="tarjeta formulario" [formGroup]="form" (ngSubmit)="entrar()">
+    <h1>{{ 'acceso.titulo' | t }}</h1>
+    <p class="explicacion">{{ 'acceso.explicacion' | t }}</p>
+
+    <label for="usuario">{{ 'acceso.usuario' | t }}</label>
+    <input id="usuario" type="text" formControlName="nombreUsuario" autocomplete="username" />
+
+    <label for="contrasena">{{ 'acceso.contrasena' | t }}</label>
+    <input
+      id="contrasena"
+      type="password"
+      formControlName="contrasena"
+      autocomplete="current-password"
+    />
+
+    <app-mensajes-error [codigos]="codigosError()" />
+
+    <button type="submit" class="boton" [disabled]="enviando()">
+      {{ (enviando() ? 'acceso.entrando' : 'acceso.entrar') | t }}
+    </button>
+  </form>
+</div>

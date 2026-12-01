@@ -1,0 +1,9 @@
+.alinear-inicio {
+  align-items: flex-start;
+}
+
+.texto {
+  margin: 0;
+  line-height: 1.5;
+  font-size: var(--letra-media);
+}

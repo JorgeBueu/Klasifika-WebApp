@@ -1,0 +1,141 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.creado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--principal-claro);
+  color: var(--principal);
+  border-radius: var(--radio-medio);
+  font-weight: 700;
+}
+
+/* El aspecto de la caja es .tabla (styles.css); aquí solo el desplazamiento horizontal. */
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  padding: var(--esp-4) var(--esp-4) var(--esp-3);
+  font-size: var(--letra-pequena);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  border-bottom: 1px solid var(--borde);
+}
+
+td {
+  padding: var(--esp-3) var(--esp-4);
+  vertical-align: middle;
+}
+
+tr.equipo td {
+  border-top: 1px solid var(--borde);
+}
+
+tr.personas td {
+  padding-top: 0;
+  padding-bottom: var(--esp-2);
+}
+
+.codigo {
+  font-family: 'Barlow Condensed', 'Barlow', monospace;
+  font-weight: 700;
+  font-size: var(--letra-media);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.suave {
+  color: var(--texto-suave);
+}
+
+.vacio {
+  margin: 0;
+  padding: var(--esp-4);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-4);
+}
+
+.enlace {
+  border: 0;
+  background: transparent;
+  padding: var(--esp-1) 0;
+  font-size: var(--letra-base);
+  font-weight: 700;
+  color: var(--principal);
+  text-decoration: underline;
+}
+
+.enlace.aviso-color {
+  color: var(--acento);
+}
+
+.enlace.peligro {
+  color: var(--error);
+}
+
+.enlace:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+details summary {
+  cursor: pointer;
+  color: var(--texto-suave);
+  font-size: var(--letra-pequena);
+  font-weight: 600;
+}
+
+details ul {
+  list-style: none;
+  margin: var(--esp-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.persona {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1) var(--esp-4);
+}
+
+.nombre-persona {
+  min-width: 160px;
+  font-weight: 600;
+}
+
+.edicion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.edicion input {
+  width: 190px;
+}
+
+.libre {
+  color: var(--texto-suave);
+  font-style: italic;
+}

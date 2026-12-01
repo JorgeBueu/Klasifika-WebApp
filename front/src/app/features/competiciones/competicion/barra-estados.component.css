@@ -1,0 +1,22 @@
+.pasos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--esp-2);
+}
+
+.paso {
+  background: var(--superficie);
+  color: var(--texto-suave);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-pequeno);
+  padding: var(--esp-3) var(--esp-3) var(--esp-2);
+  font-size: var(--letra-pequena);
+  font-weight: 600;
+}
+
+.paso.actual {
+  background: var(--principal);
+  border-color: var(--principal);
+  color: var(--superficie);
+  font-weight: 700;
+}

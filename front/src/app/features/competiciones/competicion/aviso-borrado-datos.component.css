@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+:host:not(:empty) {
+  margin-bottom: var(--esp-4);
+}
+
+.suave {
+  margin: 0;
+  color: var(--texto-suave);
+}

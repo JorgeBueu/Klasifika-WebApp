@@ -1,0 +1,43 @@
+# --- Back (Java / Maven) ---
+back/target/
+*.class
+*.log
+hs_err_pid*
+
+# --- Front (Angular / Node) ---
+front/node_modules/
+front/dist/
+front/.angular/
+front/coverage/
+node_modules/
+
+# --- Secretos y configuración local ---
+.env
+.env.*
+!.env.example
+*.local.yml
+*.local.properties
+
+# --- Python (scripts de la memoria y bocetos) ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- Intermedios que genera build_completa.py / merge_completa.py ---
+memoria/memoria_completa.md
+memoria/_tmp.html
+memoria/b.pdf
+memoria/c.pdf
+
+# --- Claude Code: ajustes personales ---
+.claude/settings.local.json
+
+# --- Editores y sistema ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini

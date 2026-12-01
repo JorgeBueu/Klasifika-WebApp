@@ -1,0 +1,18 @@
+# Solo la base de datos va en contenedor; back y front se ejecutan en el IDE.
+# Uso: copiar .env.example a .env y rellenar los valores; después `docker compose up -d`.
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: klasifika
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - klasifika-datos:/var/lib/postgresql/data
+      # Los scripts de esta carpeta solo se ejecutan la primera vez que se crea el volumen
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d
+
+volumes:
+  klasifika-datos:

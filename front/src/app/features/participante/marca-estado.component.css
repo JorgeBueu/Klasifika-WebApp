@@ -1,0 +1,17 @@
+.estado-competicion {
+  display: inline-block;
+  padding: var(--esp-1) var(--esp-3);
+  border-radius: var(--radio-pildora);
+  font-size: var(--letra-pequena);
+  font-weight: 700;
+}
+
+.inscricion {
+  background: var(--info-fondo);
+  color: var(--info);
+}
+
+.finalizada {
+  background: var(--neutro-fondo);
+  color: var(--neutro);
+}

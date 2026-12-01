@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--esp-3);
+  margin-top: var(--esp-4);
+}
+
+.izquierda,
+.derecha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.derecha {
+  margin-left: auto;
+}
+
+/* El alto mínimo táctil lo da .boton (styles.css); con 375 px el texto se parte en vez de desbordar (RF17). */
+.boton {
+  max-width: 100%;
+}
+
+/* Grupo vacío (p. ej. sin «Gardar borrador»): que no deje un hueco. */
+.izquierda:empty,
+.derecha:empty {
+  display: none;
+}

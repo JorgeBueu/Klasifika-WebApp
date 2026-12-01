@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klasifika · Bloques (boceto B25)</title>
+<!-- Boceto B25: pantalla Bloques do participante no móbil (/participante/bloques), co estilo dos bocetos do organizador.
+     Base para o resto de vistas de móbil: cabeceira fixa escura, fondo grafito liso, tarxetas brancas e barra inferior escura.
+     Alba Bouzas, de Top ou Nada, en San Granito 2027 (datos ficticios). Proba: tocar un intento rexístrao; tocar o marcado desfaino.
+     ?senConexion mostra o aviso de sen conexión. Pensado para 360-430 px; nun PC vese centrado a 430 px. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Grafito liso con T-nuts debuxados por CSS (sen SVG nin textura: no rocódromo a cobertura adoita ser mala). */
+html{background:#1d1d20}
+body{margin:0;font-family:Barlow,sans-serif;color:#17212b;background:#2a2a2e radial-gradient(circle at 10px 10px,rgba(0,0,0,.45) 1.9px,transparent 2.4px) 0 0/40px 40px;min-height:100vh;max-width:430px;margin:0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.04)}
+/* Cabeceira fixa: a cor da barra lateral do organizador; nome e equipo; debaixo, as dúas franxas do muro en fino. */
+.cabeceira{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;box-sizing:border-box;background:#131715;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.cabeceira::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;background:linear-gradient(#2d8ebc 0 4px,#b5d334 4px 7px)}
+/* Coma na app: o nome á esquerda, grande, e o equipo á dereita nunha caixa translúcida, na mesma liña. */
+/* Cabeceira: á esquerda a competición (pequena, maiúsculas, lima) enriba do nome; á dereita "EQUIPO" enriba do equipo.
+   Mesmo esquema ca a tarxeta da posición (etiqueta pequena enriba do dato). Sen a caixa translúcida, que quedaba pobre. */
+.persoa-cab-l,.equipo-cab{display:flex;flex-direction:column;gap:2px;min-width:0}
+.persoa-cab-l{flex:1}
+.equipo-cab{flex:none;max-width:45%;text-align:right}
+.etiq-cab{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#b5d334;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.equipo-cab .etiq-cab{color:#b8c3cc}
+.nome{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+.equipo{font-size:16px;font-weight:600;color:#fff;line-height:1.2;overflow-wrap:anywhere}
+main{padding:24px 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+/* Título de sección en branco sobre o grafito, coma no organizador. */
+.seccion{margin:0 0 2px;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.aviso-conexion{margin:0;padding:10px 12px;border-radius:8px;background:#fdecea;color:#b42318;font-size:15px}
+.aviso-conexion[hidden]{display:none}
+.panel{background:#fff;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.3);padding:16px}
+/* Resumo: puntos grandes (coma a franxa da ficha do organizador) e a barra de progreso en azul. */
+.resumo{display:flex;flex-direction:column;gap:10px}
+.resumo-fila{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.feitos{margin:0;color:#5f6b78;font-variant-numeric:tabular-nums}
+.total{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.total small{font-family:Barlow,sans-serif;font-size:15px;font-weight:500;color:#5f6b78;margin-left:4px}
+.barra{height:8px;border-radius:999px;background:#e3e8ec;overflow:hidden}
+.recheo{height:100%;border-radius:999px;background:#2679a0;transition:width .3s}
+.axuda{margin:4px 2px 0;font-size:14px;color:#dce3e8}
+/* Unha tarxeta por bloque: "B1" e os seus puntos en gris (sen etiqueta de cor), "Número de intentos:" e os botóns. */
+.bloque{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px}
+.bloque-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.bloque h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;line-height:1}
+.pts{font-size:15px;color:#5f6b78;font-variant-numeric:tabular-nums}
+/* Gris claro de "sen resultado": #6b7785 (4,6:1 sobre branco). O #9aa5b1 de antes daba 2,5:1 e non chegaba ao 4,5:1 de WCAG AA. */
+.pts.sen{color:#6b7785}
+.pregunta{margin:0;font-size:14px;color:#5f6b78}
+.intentos{display:flex;gap:8px}
+/* Botóns coma no resto dos bocetos, a 48 px no móbil; o marcado en azul. */
+.intento{flex:1 1 0;min-width:0;min-height:48px;font:inherit;font-size:18px;font-weight:500;border:1px solid #c4ccd4;border-radius:8px;background:#fff;color:#17212b;cursor:pointer;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+.intento:active{background:#f4f6f7}
+.intento[aria-pressed="true"]{background:#2679a0;border-color:#2679a0;color:#fff}
+.intento:focus-visible{outline:2px solid #2679a0;outline-offset:2px}
+.bloque.cambiado{animation:aceso .9s ease}
+@keyframes aceso{from{box-shadow:0 0 0 3px #b5d334,0 10px 24px rgba(0,0,0,.3)}to{box-shadow:0 0 0 3px rgba(181,211,52,0),0 10px 24px rgba(0,0,0,.3)}}
+/* Barra inferior fixa, escura coma a cabeceira; a pestana activa en branco co texto escuro (coma "Resultados" na barra lateral). */
+.barra-inferior{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:2;width:100%;max-width:430px;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#131715;box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+.barra-inferior a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border-radius:10px;color:#b8c3cc;text-decoration:none;font-size:13px;font-weight:500;-webkit-tap-highlight-color:transparent}
+.barra-inferior a[aria-current="page"]{background:#fff;color:#17212b}
+.barra-inferior a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ==== Unificación das vistas de móbil (B25 e B26): unha soa regra para cada cousa ====
+   Cabeceira: o logo "Klasifika" (coma na barra lateral, "fika" en lima) á esquerda e o nome da persoa á dereita.
+   Título de cada pestana = o seu nome na barra inferior. Resumo arriba sempre co mesmo formato: etiqueta pequena en
+   maiúsculas enriba de cada dato e o número grande. Tres tamaños: títulos 26 px, números grandes 32 px, proba e posición 22 px.
+   Etiquetas sempre en maiúsculas pequenas. */
+.logo-cab{flex:none;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;line-height:1;color:#fff}
+.logo-cab span{color:#b5d334}
+.nome-cab{flex:1;min-width:0;margin:0;text-align:right;font-size:17px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etiq,.pregunta,.cab-taboa,.dato dt{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#5f6b78}
+.stats{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.stat{display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat.medio{flex:1}
+.stat.dereita{align-items:flex-end;text-align:right}
+.valor{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:700;line-height:1;color:#17212b;font-variant-numeric:tabular-nums}
+.valor small{font-family:Barlow,sans-serif;font-size:15px;font-weight:500;color:#5f6b78;margin-left:3px}
+.valor.texto{font-family:Barlow,sans-serif;font-size:17px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resumo{gap:12px}
+.proba,.bloque h2,.via-cab .proba,.fila.clas .proba,.fila.podio .proba{font-size:22px}
+</style>
+</head>
+<body>
+  <header class="cabeceira" aria-label="Persoa e equipo">
+    <span class="logo-cab">Klasi<span>fika</span></span>
+    <p class="nome-cab">Alba Bouzas</p>
+  </header>
+
+  <main>
+    <p class="aviso-conexion" role="status" hidden>Sen conexión. Os datos poden non estar ao día.</p>
+    <h1 class="seccion">Bloques</h1>
+    <section class="panel resumo" aria-label="Resumo">
+      <div class="stats"><div class="stat"><span class="etiq">Feitos</span><span class="valor" id="feitos"></span></div><div class="stat dereita"><span class="etiq">Puntos</span><span class="valor" id="total"></span></div></div>
+      <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="15" id="barra"><div class="recheo" id="recheo"></div></div>
+    </section>
+    <p class="axuda">Toca outra vez un botón marcado para desfacelo</p>
+    <div id="bloques" style="display:flex;flex-direction:column;gap:12px"></div>
+  </main>
+
+  <nav class="barra-inferior" aria-label="Pantallas da competición">
+    <a href="#" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1-4 2-9 7-9s8 3 7 8c-1 4-5 5-9 5-3 0-4.5-1.5-5-4z"/></svg>Bloques</a>
+    <a href="B26-Participante.html?vias"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><circle cx="12" cy="7" r="2"/><circle cx="12" cy="13" r="2"/><circle cx="12" cy="19" r="1.5"/></svg>Vías</a>
+    <a href="B26-Participante.html?puntos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>Puntos</a>
+    <a href="B26-Participante.html?clasificacion"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M9 21V11h6v10M3 21v-6h6M15 21v-4h6v4"/></svg>Clasificación</a>
+  </nav>
+<script>
+  // Alba Bouzas (Top ou Nada): os seus bloques. null = sen facer; 0, 1, 2 = 1, 2 ou 3+ intentos.
+  const NIVEIS = [['1', 100, '1 intento'], ['2', 80, '2 intentos'], ['3+', 60, '3 ou máis intentos']];
+  const bloques = [1, 2, 2, null, 2, 0, null, 1, 1, 0, 1, 1, 1, 1, null];
+  const lista = document.getElementById('bloques');
+
+  function pintarResumo() {
+    const feitos = bloques.filter((b) => b !== null).length;
+    const pts = bloques.reduce((t, b) => t + (b === null ? 0 : NIVEIS[b][1]), 0);
+    document.getElementById('feitos').innerHTML = feitos + '<small>/ ' + bloques.length + '</small>';
+    document.getElementById('total').innerHTML = pts + '<small>pts</small>';
+    document.getElementById('recheo').style.width = (100 * feitos / bloques.length) + '%';
+    const barra = document.getElementById('barra');
+    barra.setAttribute('aria-valuenow', feitos); barra.setAttribute('aria-valuetext', feitos + ' de ' + bloques.length + ' bloques feitos');
+  }
+  function tarxeta(n) {
+    const b = bloques[n];
+    return '<section class="panel bloque" id="b' + n + '"><div class="bloque-cab"><h2>B' + (n + 1) + '</h2>' +
+      (b === null ? '<span class="pts sen">Sen facer</span>' : '<span class="pts">' + NIVEIS[b][1] + ' pts</span>') + '</div>' +
+      '<p class="pregunta" aria-hidden="true">Número de intentos</p>' +
+      '<div class="intentos" role="group" aria-label="Número de intentos, B' + (n + 1) + '">' +
+      NIVEIS.map(([t, , aria], j) => '<button type="button" class="intento" data-n="' + n + '" data-j="' + j + '" aria-label="' + aria + '" aria-pressed="' + (b === j) + '">' + t + '</button>').join('') +
+      '</div></section>';
+  }
+  function pintar() { lista.innerHTML = bloques.map((_, n) => tarxeta(n)).join(''); }
+  // Coma hoxe: tocar un intento rexístrao ou cámbiao; tocar o marcado desfaino. A tarxeta acéndese un instante en lima.
+  lista.addEventListener('click', (e) => {
+    const bt = e.target.closest('.intento'); if (!bt) return;
+    const n = +bt.dataset.n, j = +bt.dataset.j;
+    bloques[n] = bloques[n] === j ? null : j;
+    const vella = document.getElementById('b' + n);
+    vella.outerHTML = tarxeta(n);
+    const nova = document.getElementById('b' + n);
+    nova.classList.add('cambiado');
+    nova.querySelector('[data-j="' + j + '"]').focus({ preventScroll: true });
+    pintarResumo();
+  });
+  if (new URLSearchParams(location.search).has('senConexion')) document.querySelector('.aviso-conexion').hidden = false;
+  pintar(); pintarResumo();
+</script>
+</body>
+</html>

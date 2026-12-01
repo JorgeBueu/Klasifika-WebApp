@@ -1,0 +1,35 @@
+.pagina {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-6);
+  padding: var(--esp-6);
+}
+
+.logo {
+  font-size: var(--marca-media);
+  color: var(--principal);
+}
+
+.logo span {
+  color: var(--acento);
+}
+
+.formulario {
+  width: 100%;
+  max-width: 400px;
+  padding: var(--esp-6);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--letra-titulo);
+}
+
+.explicacion {
+  margin: 0;
+  color: var(--texto-suave);
+  line-height: 1.4;
+}

@@ -1,0 +1,15 @@
+/* El alto mínimo táctil lo da .boton (styles.css); con 375 px el texto se parte en vez de desbordar (RF17). */
+.boton {
+  max-width: 100%;
+}
+
+/* En móvil estrecho el contenedor estira el host (RF17): el botón ocupa todo su ancho. */
+@media (max-width: 480px) {
+  .boton {
+    width: 100%;
+  }
+}
+
+.aviso-atencion {
+  text-align: right;
+}

@@ -1,0 +1,79 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: var(--alto-tactil);
+}
+
+/* La pista mide 44 px de alto en su zona táctil aunque se dibuje más baja. */
+.pista {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: var(--alto-tactil);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pista::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px; /* medida */
+  width: 52px;
+  height: 24px; /* medida */
+  border-radius: var(--radio-pildora);
+  background: var(--borde-campo);
+  transition: background 0.15s;
+}
+
+.pista[aria-checked='true']::before {
+  background: var(--principal);
+}
+
+.boton-interruptor {
+  position: absolute;
+  top: 13px; /* medida */
+  left: 3px; /* medida */
+  width: 18px;
+  height: 18px; /* medida */
+  border-radius: var(--radio-circulo);
+  background: var(--superficie);
+  transition: transform 0.15s;
+}
+
+.pista[aria-checked='true'] .boton-interruptor {
+  transform: translateX(28px);
+}
+
+.pista:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.pista:focus-visible {
+  outline: 2px solid var(--principal);
+  outline-offset: 2px;
+}
+
+.etiqueta-interruptor {
+  font-weight: 600;
+}
+
+.estado {
+  color: var(--texto-suave);
+}
+
+.axuda {
+  margin: 0;
+  font-size: var(--letra-pequena);
+  color: var(--texto-suave);
+}

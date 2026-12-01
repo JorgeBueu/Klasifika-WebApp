@@ -1,0 +1,30 @@
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.persoa {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: var(--alto-tactil-grande);
+  padding: 0 var(--esp-4);
+  border: 1.5px solid var(--borde-campo);
+  border-radius: var(--radio-medio);
+  font-size: var(--letra-media);
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.persoa input {
+  width: 22px;
+  height: 22px; /* medida */
+  min-height: 22px; /* medida */
+  accent-color: var(--principal);
+}

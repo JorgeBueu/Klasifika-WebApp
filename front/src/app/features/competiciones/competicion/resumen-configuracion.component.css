@@ -1,0 +1,21 @@
+dl {
+  margin: 0;
+}
+
+dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-3);
+}
+
+dt {
+  min-width: 170px;
+  font-size: var(--letra-pequena);
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+}

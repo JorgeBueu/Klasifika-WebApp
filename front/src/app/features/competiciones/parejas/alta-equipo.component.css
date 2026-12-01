@@ -1,0 +1,12 @@
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+  color: var(--principal);
+}
+
+.campos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-3);
+}

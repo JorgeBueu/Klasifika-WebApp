@@ -1,0 +1,43 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+}
+
+.suave {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+/* Línea superior (V-6): "← Volver" a la izquierda y el botón de estado a la derecha. Si no caben, el botón baja. */
+.linea-superior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--esp-2) var(--esp-3);
+}
+
+.linea-superior app-boton-estado {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--esp-2);
+  max-width: 100%;
+}
+
+.linea-superior > .boton {
+  max-width: 100%;
+}
+
+/* Móvil estrecho (RF17): el botón de estado ocupa lo que queda de la línea y, si no cabe junto a "← Volver", baja a todo el ancho. */
+@media (max-width: 480px) {
+  .linea-superior app-boton-estado {
+    flex: 1 1 auto;
+    align-items: stretch;
+  }
+  .linea-superior app-boton-estado.con-aviso {
+    flex: 1 1 100%;
+    align-items: stretch;
+  }
+}

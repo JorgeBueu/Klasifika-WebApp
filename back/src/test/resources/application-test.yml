@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/klasifika_test
+  flyway:
+    clean-disabled: false   # solo en tests: LimpiezaFlywayTest vacía la base antes de migrar
+klasifika:
+  # Valores de PRUEBA, no son secretos reales
+  admin:
+    usuario: admin-test
+    password: password-de-prueba
+  jwt:
+    secreto: secreto-de-prueba-de-al-menos-32-bytes-0123456789
+  # Spec 012: la tarea programada del borrado va apagada en los tests (los IT llaman al servicio a mano)
+  borrado-datos:
+    programado: false

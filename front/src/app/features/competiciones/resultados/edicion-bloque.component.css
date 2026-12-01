@@ -1,0 +1,38 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  max-width: 640px;
+}
+
+/* Ayuda en gris y letra pequeña (D11). */
+.axuda {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--letra-pequena);
+}
+
+/* Mismo relleno que la tarjeta de la ficha; el resto lo da .tarjeta (styles.css). Los botones de nivel no cambian (D18). */
+.integrante {
+  padding: var(--esp-3) var(--esp-4) var(--esp-2);
+}
+
+h4 {
+  margin: 0;
+  font-size: var(--letra-media);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-1) var(--esp-3);
+}
+
+.estado {
+  color: var(--texto-suave);
+  font-size: var(--letra-base);
+  font-weight: 400;
+}
+
+/* El alto y los colores del botón los da .boton.secundario.peligro (styles.css). */
+.sin-estirar {
+  align-self: flex-start;
+}

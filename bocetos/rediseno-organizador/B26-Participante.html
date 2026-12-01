@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klasifika · Participante (boceto B26)</title>
+<!-- Boceto B26: o resto de pantallas do participante no móbil, co estilo base do B25. Alba Bouzas (Top ou Nada), datos ficticios.
+     Vías (?vias, por defecto), Puntos (?puntos) e Clasificación (?clasificacion) cambian coa barra inferior; Bloques é o B25.
+     ?benvida: a benvida en "Inscrición aberta" (sen barra inferior, coma hoxe). ?oculta: clasificación oculta pola organización. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* ---- Base do móbil (igual ca no B25) ---- */
+html{background:#1d1d20}
+body{margin:0;font-family:Barlow,sans-serif;color:#17212b;background:#2a2a2e radial-gradient(circle at 10px 10px,rgba(0,0,0,.45) 1.9px,transparent 2.4px) 0 0/40px 40px;min-height:100vh;max-width:430px;margin:0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.04)}
+.cabeceira{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;box-sizing:border-box;background:#131715;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.cabeceira::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;background:linear-gradient(#2d8ebc 0 4px,#b5d334 4px 7px)}
+/* Cabeceira: á esquerda a competición (pequena, maiúsculas, lima) enriba do nome; á dereita "EQUIPO" enriba do equipo.
+   Mesmo esquema ca a tarxeta da posición (etiqueta pequena enriba do dato). Sen a caixa translúcida, que quedaba pobre. */
+.persoa-cab-l,.equipo-cab{display:flex;flex-direction:column;gap:2px;min-width:0}
+.persoa-cab-l{flex:1}
+.equipo-cab{flex:none;max-width:45%;text-align:right}
+.etiq-cab{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#b5d334;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.equipo-cab .etiq-cab{color:#b8c3cc}
+.nome{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+.equipo{font-size:16px;font-weight:600;color:#fff;line-height:1.2;overflow-wrap:anywhere}
+main{padding:24px 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sen-barra main{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+.seccion{margin:0 0 2px;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.subseccion{margin:12px 0 2px;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.panel{background:#fff;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.3);padding:16px}
+.resumo{display:flex;flex-direction:column;gap:10px}
+.resumo-fila{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.feitos{margin:0;color:#5f6b78;font-variant-numeric:tabular-nums}
+.total{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.total small{font-family:Barlow,sans-serif;font-size:15px;font-weight:500;color:#5f6b78;margin-left:4px}
+.barra{height:8px;border-radius:999px;background:#e3e8ec;overflow:hidden}
+.recheo{height:100%;border-radius:999px;background:#2679a0}
+.barra-inferior{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:2;width:100%;max-width:430px;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#131715;box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+.barra-inferior[hidden]{display:none}
+.barra-inferior a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border-radius:10px;color:#b8c3cc;text-decoration:none;font-size:13px;font-weight:500;-webkit-tap-highlight-color:transparent}
+.barra-inferior a[aria-current="page"]{background:#fff;color:#17212b}
+.barra-inferior a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.vista[hidden]{display:none}
+.vista{display:flex;flex-direction:column;gap:12px}
+/* ---- Táboa de móbil: o formato das táboas do organizador (filas de 48 px con liña gris), sen cabeceira ---- */
+.taboa{background:#fff;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.3);overflow:hidden}
+.fila{display:grid;align-items:center;gap:12px;min-height:48px;padding:0 16px;border-top:1px solid #dfe4ea;font-variant-numeric:tabular-nums}
+.fila:first-child{border-top:0}
+.proba{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700}
+.pts{color:#5f6b78;text-align:right;white-space:nowrap}
+/* Gris claro de "sen resultado": #6b7785 (4,6:1 sobre branco). O #9aa5b1 de antes daba 2,5:1 e non chegaba ao 4,5:1 de WCAG AA. */
+.sen{color:#6b7785}
+/* Vías: tarxeta coma a de Bloques ("V1" e os puntos; "Zona alcanzada:"), pero só de lectura (as vías rexístraas o monitor).
+   En vez das catro zonas (parecían opcións para escoller), un bloque a todo o ancho só coa zona alcanzada. */
+.via{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px}
+.via-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.via-cab .proba{font-size:22px;line-height:1}
+.pregunta{margin:0;font-size:14px;color:#5f6b78}
+.zona-alcanzada{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:8px;background:#e3f0f6;color:#1f5f80;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700}
+.zona-alcanzada.sen{background:#f4f6f7;color:#5f6b78;font-family:Barlow,sans-serif;font-size:16px;font-weight:500}
+/* Puntos: tres bloques. 1) Total do equipo. 2 e 3) Cada persoa: o seu nome co seu total ao lado e, debaixo,
+   unha táboa de Bloques e outra de Vías (unha fila por proba cos seus puntos e, ao final, o subtotal). */
+.cab-taboa{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:0 16px;font-size:13px;font-weight:600;color:#5f6b78;border-bottom:1px solid #dfe4ea}
+.fila.pt{grid-template-columns:minmax(0,1fr) auto;min-height:44px}
+.fila.pt .proba{font-size:19px}
+.fila.subtotal{min-height:48px;background:#f4f6f7;font-weight:600}
+.fila.subtotal .pts{color:#17212b}
+.persoa{display:flex;flex-direction:column;gap:10px}
+.persoa-titulo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:12px 0 2px}
+.persoa-titulo .subseccion{margin:0}
+.persoa-titulo .total{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.persoa-titulo .total small{color:#dce3e8}
+/* Clasificación: control segmentado coma no B23 e táboa Pos. · Equipo · Puntos; a fila propia en azul moi claro con "Vós". */
+/* Categorías a todo o ancho, cos botóns iguais (no móbil acértase mellor co dedo). */
+.categorias{display:flex;border:1px solid #c4ccd4;border-radius:8px;overflow:hidden;background:#fff}
+.cat-boton{flex:1 1 0;min-width:0;font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 8px;border:0;border-left:1px solid #c4ccd4;background:#fff;color:#5f6b78;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-boton:first-child{border-left:0}
+.cat-boton[aria-pressed="true"]{background:#2679a0;color:#fff}
+.fila.clas{grid-template-columns:40px minmax(0,1fr) auto}
+.fila.clas .nome-eq{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila.propia{background:#e3f0f6;box-shadow:inset 4px 0 0 #2679a0}
+/* Podio: posición máis grande e unha raia á esquerda, lima no 1.º e gris no 2.º e 3.º (sen ouro, prata e bronce: non están na paleta).
+   Se o equipo propio está no podio, leva a raia do podio e o fondo azul claro. */
+.fila.clas .proba{font-size:20px}
+.fila.podio{min-height:56px}
+.fila.podio .proba{font-size:26px}
+/* Podio en ouro, prata e bronce: a raia no ton claro e o número nun ton algo máis escuro da mesma cor, para que
+   o número teña contraste abondo sobre branco e sobre o azul claro da fila propia (3:1 ou máis, texto grande). */
+.fila.p1{box-shadow:inset 5px 0 0 #d4a72c}
+.fila.p2{box-shadow:inset 5px 0 0 #a9b4be}
+.fila.p3{box-shadow:inset 5px 0 0 #b0703c}
+.fila.p1 .proba{color:#a77c0c}
+.fila.p2 .proba{color:#7d8894}
+.fila.p3 .proba{color:#b0703c}
+/* A tarxeta "A vosa posición" tamén leva a cor da medalla se estades no podio: a raia só na fila da vosa posición
+   (non en toda a tarxeta, que entón quedaba tamén ao lado do equipo de diante e do de detrás) e o número. */
+.bloque-pos.p1 .miña{box-shadow:inset 5px 0 0 #d4a72c}
+.bloque-pos.p2 .miña{box-shadow:inset 5px 0 0 #a9b4be}
+.bloque-pos.p3 .miña{box-shadow:inset 5px 0 0 #b0703c}
+.bloque-pos.p1 .pos-medalla{color:#a77c0c}
+.bloque-pos.p2 .pos-medalla{color:#7d8894}
+.bloque-pos.p3 .pos-medalla{color:#b0703c}
+/* Tarxeta da posición propia, nunha liña: a posición grande á esquerda; no medio a categoría (pequena, maiúsculas, gris)
+   enriba do nome do equipo; á dereita os puntos. */
+.bloque-pos{padding:0;overflow:hidden}
+.miña{padding:14px 16px}
+.miña .pos-grande{font-family:'Barlow Condensed',sans-serif;font-size:44px;font-weight:700;line-height:1;color:#17212b;font-variant-numeric:tabular-nums}
+.miña .datos-pos{display:flex;flex-direction:column;gap:1px;min-width:0}
+.miña .cat{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#5f6b78}
+.miña .nome-eq{font-size:17px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.miña .pts-eq{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.miña .pts-eq small{font-family:Barlow,sans-serif;font-size:14px;font-weight:500;color:#5f6b78;margin-left:2px}
+/* Debaixo, no mesmo bloque: o equipo de diante e o de detrás, coa frecha, o nome, a súa posición e a distancia. */
+.distancias{margin:0;padding:0;list-style:none}
+.distancia{display:grid;grid-template-columns:20px minmax(0,1fr) auto;column-gap:10px;align-items:center;min-height:48px;padding:0 16px;border-top:1px solid #dfe4ea;font-variant-numeric:tabular-nums}
+.distancia svg{color:#5f6b78}
+.distancia .eq{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.distancia .eq small{margin-left:6px;font-size:14px;color:#5f6b78}
+.distancia .dif{font-size:15px;color:#5f6b78;white-space:nowrap}
+.distancia.cabeza{grid-template-columns:20px minmax(0,1fr);color:#17212b;font-weight:500}
+.distancia.cabeza svg{color:#b5d334}
+.directo{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-family:Barlow,sans-serif;font-size:14px;font-weight:500;color:#fff;vertical-align:middle}
+.punto-directo{width:8px;height:8px;border-radius:50%;background:#b5d334;box-shadow:0 0 0 3px rgba(181,211,52,.25)}
+.aviso-gris{margin:0;color:#2d3742;line-height:1.45}
+#clas-contido[hidden],#clas-oculta[hidden]{display:none !important}
+/* Benvida: estado en lima (coma o cambio de estado do organizador), "Comprobar de novo" e datos en táboa. */
+.estado{display:inline-flex;align-self:flex-start;padding:4px 10px;border-radius:6px;background:#b5d334;color:#17212b;font-size:14px;font-weight:600}
+.boton-secundario{font:inherit;font-weight:500;min-height:48px;padding:0 18px;border-radius:8px;border:1px solid #c4ccd4;background:#fff;color:#17212b;cursor:pointer}
+.boton-secundario:disabled{color:#9aa5b1;cursor:default}
+.comprobacion{margin:0;font-size:14px;color:#5f6b78}
+.dato{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;min-height:48px;padding:0 16px;border-top:1px solid #dfe4ea}
+.dato:first-child{border-top:0}
+.dato dt{font-size:14px;font-weight:600;color:#5f6b78}
+.dato dd{margin:0;overflow-wrap:anywhere}
+.competicion{margin:0;color:#dce3e8;margin-top:-6px}
+.nota{margin:0;font-size:14px;color:#dce3e8}
+.datos-pe{display:flex;justify-content:flex-end;padding:12px 16px;border-top:1px solid #dfe4ea}
+
+/* ==== Unificación das vistas de móbil (B25 e B26): unha soa regra para cada cousa ====
+   Cabeceira: o logo "Klasifika" (coma na barra lateral, "fika" en lima) á esquerda e o nome da persoa á dereita.
+   Título de cada pestana = o seu nome na barra inferior. Resumo arriba sempre co mesmo formato: etiqueta pequena en
+   maiúsculas enriba de cada dato e o número grande. Tres tamaños: títulos 26 px, números grandes 32 px, proba e posición 22 px.
+   Etiquetas sempre en maiúsculas pequenas. */
+.logo-cab{flex:none;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;line-height:1;color:#fff}
+.logo-cab span{color:#b5d334}
+.nome-cab{flex:1;min-width:0;margin:0;text-align:right;font-size:17px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etiq,.pregunta,.cab-taboa,.dato dt{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#5f6b78}
+.stats{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.stat{display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat.medio{flex:1}
+.stat.dereita{align-items:flex-end;text-align:right}
+.valor{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:700;line-height:1;color:#17212b;font-variant-numeric:tabular-nums}
+.valor small{font-family:Barlow,sans-serif;font-size:15px;font-weight:500;color:#5f6b78;margin-left:3px}
+.valor.texto{font-family:Barlow,sans-serif;font-size:17px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resumo{gap:12px}
+.proba,.bloque h2,.via-cab .proba,.fila.clas .proba,.fila.podio .proba{font-size:22px}
+/* En Puntos, o nome e o total de cada persoa van ao tamaño de proba (22 px): o número grande queda para o resumo. */
+.persoa-titulo .total{font-size:22px}
+</style>
+</head>
+<body>
+  <header class="cabeceira" aria-label="Persoa e equipo">
+    <span class="logo-cab">Klasi<span>fika</span></span>
+    <p class="nome-cab">Alba Bouzas</p>
+  </header>
+
+  <main>
+    <!-- Vías: só lectura; o monitor rexistra as vías. -->
+    <section class="vista" id="v-vias" aria-labelledby="t-vias">
+      <h1 class="seccion" id="t-vias">Vías</h1>
+      <div class="panel resumo">
+        <div class="stats"><div class="stat"><span class="etiq">Feitas</span><span class="valor" id="vias-feitas"></span></div><div class="stat dereita"><span class="etiq">Puntos</span><span class="valor" id="vias-pts"></span></div></div>
+        <div class="barra" role="progressbar" aria-valuemin="0" id="vias-barra"><div class="recheo" id="vias-recheo"></div></div>
+      </div>
+      <div id="vias-lista" style="display:flex;flex-direction:column;gap:12px"></div>
+    </section>
+
+    <!-- Puntos: total do equipo arriba (antes ía ao final) e unha táboa por persoa. -->
+    <section class="vista" id="v-puntos" aria-labelledby="t-puntos" hidden>
+      <h1 class="seccion" id="t-puntos">Puntos</h1>
+      <div class="panel"><div class="stats"><div class="stat"><span class="etiq">Total do equipo</span><span class="valor" id="pts-equipo"></span></div></div></div>
+      <div id="pts-persoas" style="display:flex;flex-direction:column;gap:12px"></div>
+    </section>
+
+    <!-- Clasificación: en directo ou final; se a organización a oculta, só o aviso. -->
+    <section class="vista" id="v-clas" aria-labelledby="t-clas" hidden>
+      <div id="clas-contido" style="display:flex;flex-direction:column;gap:12px">
+        <h1 class="seccion" id="t-clas">Clasificación <span class="directo"><span class="punto-directo" aria-hidden="true"></span>En directo</span></h1>
+        <!-- Primeiro bloque: a posición propia (co formato de resumo das outras pestanas) e as distancias ao de diante e ao de detrás. -->
+        <section class="panel bloque-pos" aria-label="A vosa posición">
+          <div class="miña" id="miña"></div>
+          <ul class="distancias" id="distancias"></ul>
+        </section>
+        <!-- Despois, a clasificación completa. -->
+        <div class="categorias" role="group" aria-label="Categorías" id="categorias"></div>
+        <ol class="taboa" id="clas-lista" style="margin:0;padding:0;list-style:none"></ol>
+      </div>
+      <div id="clas-oculta" hidden style="display:flex;flex-direction:column;gap:12px"><h1 class="seccion">Clasificación</h1>
+        <div class="panel"><p class="aviso-gris">A organización ocultou a clasificación</p></div></div>
+    </section>
+
+    <!-- Benvida (Inscrición aberta): sen barra inferior, coma hoxe. -->
+    <section class="vista" id="v-benvida" aria-labelledby="t-benvida" hidden>
+      <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+        <span class="estado">Inscrición aberta</span>
+        <p class="aviso-gris">A competición aínda non empezou. A túa inscrición está feita: o día da proba, cando a organización a inicie, aquí poderás rexistrar os teus bloques e ver os puntos do teu equipo. Mentres tanto, revisa os teus datos e a talla da camiseta.</p>
+        <button type="button" class="boton-secundario" id="comprobar" style="align-self:flex-start">Comprobar de novo</button>
+        <p class="comprobacion" id="comprobacion" role="status" hidden>A competición aínda non empezou.</p>
+      </div>
+      <h1 class="seccion" id="t-benvida" style="margin-top:12px">Xa estás dentro</h1>
+      <p class="competicion">San Granito 2027 · Bonobo</p>
+      <dl class="taboa" style="margin:0">
+        <div class="dato"><dt>Equipo</dt><dd>Top ou Nada</dd></div>
+        <div class="dato"><dt>Categoría</dt><dd>Absoluta</dd></div>
+        <div class="dato"><dt>Integrantes</dt><dd>Alba Bouzas e Bieito Souto</dd></div>
+      </dl>
+      <h2 class="subseccion">Os teus datos</h2>
+      <div class="taboa">
+        <dl style="margin:0">
+          <div class="dato"><dt>Nome</dt><dd>Alba Bouzas</dd></div>
+          <div class="dato"><dt>Talla de camiseta</dt><dd>M</dd></div>
+        </dl>
+        <div class="datos-pe"><button type="button" class="boton-secundario">Editar</button></div>
+      </div>
+      <p class="nota">Se o teu nome non está ben, avisa á organización.</p>
+    </section>
+  </main>
+
+  <nav class="barra-inferior" aria-label="Pantallas da competición" id="barra-inferior">
+    <a href="B25-Participante-Bloques.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1-4 2-9 7-9s8 3 7 8c-1 4-5 5-9 5-3 0-4.5-1.5-5-4z"/></svg>Bloques</a>
+    <a href="?vias" data-vista="vias"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><circle cx="12" cy="7" r="2"/><circle cx="12" cy="13" r="2"/><circle cx="12" cy="19" r="1.5"/></svg>Vías</a>
+    <a href="?puntos" data-vista="puntos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>Puntos</a>
+    <a href="?clasificacion" data-vista="clas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M9 21V11h6v10M3 21v-6h6M15 21v-4h6v4"/></svg>Clasificación</a>
+  </nav>
+<script>
+  const params = new URLSearchParams(location.search);
+  const B = { 0: 100, 1: 80, 2: 60 };
+  const ZONAS = [['Sen zona', 0], ['Zona 1', 30], ['Zona 2', 60], ['Zona 3', 100]];
+  // Alba e Bieito: bloques (índice de intentos ou null) e vías (índice de zona ou null).
+  const persoas = [
+    { nome: 'Alba Bouzas', bloques: [1, 2, 2, null, 2, 0, null, 1, 1, 0, 1, 1, 1, 1, null], vias: [3, 1, 1, 2, 1, null] },
+    { nome: 'Bieito Souto', bloques: [2, null, 2, null, null, 2, 1, 0, 1, 1, 1, 2, 2, 0, null], vias: [3, 3, 1, 2, 1, null] },
+  ];
+  const ptsB = (p) => p.bloques.reduce((t, b) => t + (b === null ? 0 : B[b]), 0);
+  const ptsV = (p) => p.vias.reduce((t, v) => t + (v === null ? 0 : ZONAS[v][1]), 0);
+  const total = (p) => ptsB(p) + ptsV(p);
+  const fmt = (n) => n + '<small>pts</small>';
+
+  // ---- Vías (de Alba) ----
+  function pintarVias() {
+    const p = persoas[0], feitas = p.vias.filter((v) => v !== null).length;
+    document.getElementById('vias-feitas').innerHTML = feitas + '<small>/ ' + p.vias.length + '</small>';
+    document.getElementById('vias-pts').innerHTML = fmt(ptsV(p));
+    document.getElementById('vias-recheo').style.width = (100 * feitas / p.vias.length) + '%';
+    const barra = document.getElementById('vias-barra');
+    barra.setAttribute('aria-valuemax', p.vias.length); barra.setAttribute('aria-valuenow', feitas);
+    document.getElementById('vias-lista').innerHTML = p.vias.map((v, i) =>
+      '<section class="panel via" aria-label="V' + (i + 1) + ': ' + (v === null ? 'sen rexistrar' : ZONAS[v][0] + ', ' + ZONAS[v][1] + ' puntos') + '">' +
+      '<div class="via-cab" aria-hidden="true"><span class="proba">V' + (i + 1) + '</span>' +
+      (v === null ? '' : '<span class="pts">' + ZONAS[v][1] + ' pts</span>') + '</div>' +
+      '<p class="pregunta" aria-hidden="true">Zona alcanzada</p>' +
+      (v === null ? '<div class="zona-alcanzada sen" aria-hidden="true">Aínda sen rexistrar</div>'
+        : '<div class="zona-alcanzada" aria-hidden="true">' + ZONAS[v][0] + '</div>') +
+      '</section>').join('');
+  }
+
+  // ---- Puntos: total do equipo; por persoa, táboa de Bloques, táboa de Vías e o seu total ----
+  function taboa(titulo, filas, subtitulo, subtotal) {
+    return '<div class="taboa"><div class="cab-taboa" aria-hidden="true"><span>' + titulo + '</span><span>Puntos</span></div>' +
+      filas.map(([nome, pts]) => '<div class="fila pt"><span class="proba">' + nome + '</span>' +
+        (pts === null ? '<span class="pts sen">—</span>' : '<span class="pts">' + pts + ' pts</span>') + '</div>').join('') +
+      '<div class="fila pt subtotal"><span>' + subtitulo + '</span><span class="pts">' + subtotal + ' pts</span></div></div>';
+  }
+  function pintarPuntos() {
+    document.getElementById('pts-equipo').innerHTML = fmt(persoas.reduce((t, p) => t + total(p), 0));
+    document.getElementById('pts-persoas').innerHTML = persoas.map((p) =>
+      '<section class="persoa" aria-label="' + p.nome + '"><div class="persoa-titulo"><h2 class="subseccion">' + p.nome + '</h2>' +
+      '<span class="total" aria-label="Total: ' + total(p) + ' puntos">' + fmt(total(p)) + '</span></div>' +
+      taboa('Bloques', p.bloques.map((b, i) => ['B' + (i + 1), b === null ? null : B[b]]), 'Subtotal de bloques', ptsB(p)) +
+      taboa('Vías', p.vias.map((v, i) => ['V' + (i + 1), v === null ? null : ZONAS[v][1]]), 'Subtotal de vías', ptsV(p)) +
+      '</section>').join('');
+  }
+
+  // ---- Clasificación ----
+  const CLAS = {
+    'Iniciación': [['Granito Vivo', 2060], ['Regleta Brava', 1970], ['Romeu', 1840], ['Mosquetón Feliz', 1820], ['Os do Castro', 1420], ['Chapas e Cordas', 1390], ['Os Desplomados', 980], ['Fisura', 0]],
+    'Absoluta': [['Panza de Burro', 2560], ['Top ou Nada', 0], ['Pés de Gato', 2190], ['Ruta 66', 2190], ['Cinta Americana', 1760], ['Presa Fácil', 1410], ['As Bloqueiras', 1360], ['Os Aseguradores', 1210]],
+    'Veteranos': [['Volume Zero', 2360], ['Reunión Express', 2010], ['Magnesio Fino', 1980], ['Ancoraxe', 1970], ['Dous e Ningún', 1780], ['Bocadillo de Grao', 1650], ['Diedro', 1610], ['Os do Morrazo', 1250]],
+  };
+  CLAS['Absoluta'][1][1] = persoas.reduce((t, p) => t + total(p), 0);
+  let categoria = 'Absoluta';
+  function pintarClas() {
+    document.getElementById('categorias').innerHTML = Object.keys(CLAS).map((c) => '<button type="button" class="cat-boton" aria-pressed="' + (c === categoria) + '">' + c + '</button>').join('');
+    document.querySelectorAll('.cat-boton').forEach((b) => b.addEventListener('click', () => { categoria = b.textContent; pintarClas(); }));
+    const filas = CLAS[categoria].slice().sort((a, b) => b[1] - a[1]);
+    let pos = 0;
+    document.getElementById('clas-lista').innerHTML = filas.map(([nome, pts], i) => {
+      pos = i && pts === filas[i - 1][1] ? pos : i + 1;
+      const empate = filas.some((x, k) => k !== i && x[1] === pts);
+      const propia = nome === 'Top ou Nada';
+      const podio = pos <= 3 && pts > 0 ? ' podio p' + pos : '';
+      return '<li class="fila clas' + podio + (propia ? ' propia' : '') + '"' + (propia ? ' aria-current="true" aria-label="' + pos + '.º, ' + nome + ', o voso equipo, ' + pts + ' puntos"' : '') + '>' +
+        '<span class="proba"' + (empate ? ' aria-label="' + pos + '.º, empate"' : '') + '>' + pos + '.º</span>' +
+        '<span class="nome-eq">' + nome + '</span><span class="pts">' + pts + ' pts</span></li>';
+    }).join('');
+    pintarMiña();
+  }
+  // Posición propia (sempre a da categoría propia, aínda que se mire outra) e distancias ao equipo de diante e ao de detrás.
+  const FRECHA_ARRIBA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+  const FRECHA_ABAIXO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  function pintarMiña() {
+    const filas = CLAS['Absoluta'].slice().sort((a, b) => b[1] - a[1]);
+    const posDe = (pts) => filas.findIndex(([, p]) => p === pts) + 1;
+    const pts = filas.find(([n]) => n === 'Top ou Nada')[1], pos = posDe(pts);
+    const caixa = document.getElementById('miña');
+    const bloque = caixa.closest('.bloque-pos');
+    bloque.classList.remove('p1', 'p2', 'p3');
+    if (pos <= 3 && pts > 0) bloque.classList.add('p' + pos);
+    caixa.setAttribute('aria-label', pos + '.º en Absoluta, Top ou Nada, ' + pts + ' puntos');
+    caixa.innerHTML = '<div class="stats" aria-hidden="true">' +
+      '<div class="stat"><span class="etiq">Posición</span><span class="valor pos-medalla">' + pos + '.º</span></div>' +
+      '<div class="stat medio"><span class="etiq">Absoluta</span><span class="valor texto">Top ou Nada</span></div>' +
+      '<div class="stat dereita"><span class="etiq">Puntos</span><span class="valor">' + pts + '<small>pts</small></span></div></div>';
+    // O de diante: o máis próximo con máis puntos; o de detrás: o máis próximo con menos. Se hai empate, tamén se di.
+    const diante = filas.filter(([, p]) => p > pts).pop(), detras = filas.find(([, p]) => p < pts);
+    const empate = filas.filter(([n, p]) => p === pts && n !== 'Top ou Nada');
+    const fila = (icono, nome, p, texto) => '<li class="distancia">' + icono + '<span class="eq">' + nome + '<small>' + posDe(p) + '.º</small></span><span class="dif">' + texto + '</span></li>';
+    let html = diante ? fila(FRECHA_ARRIBA, diante[0], diante[1], (diante[1] - pts) + ' pts por diante')
+      : '<li class="distancia cabeza">' + FRECHA_ARRIBA + '<span>Ides en cabeza</span></li>';
+    html += empate.map(([n, p]) => fila('<span aria-hidden="true" style="text-align:center;color:#5f6b78">=</span>', n, p, 'Empate')).join('');
+    if (detras) html += fila(FRECHA_ABAIXO, detras[0], detras[1], (pts - detras[1]) + ' pts por detrás');
+    document.getElementById('distancias').innerHTML = html;
+  }
+
+  // ---- Cambiar de pantalla coa barra inferior (no boceto; na app son rutas) ----
+  function mostrar(v) {
+    ['vias', 'puntos', 'clas', 'benvida'].forEach((x) => { document.getElementById('v-' + x).hidden = x !== v; });
+    document.querySelectorAll('.barra-inferior a').forEach((a) => { if (a.dataset.vista === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const benvida = v === 'benvida';
+    document.getElementById('barra-inferior').hidden = benvida;
+    document.body.classList.toggle('sen-barra', benvida);
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.barra-inferior a[data-vista]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); mostrar(a.dataset.vista); }));
+
+  // Benvida: "Comprobar de novo"
+  document.getElementById('comprobar').addEventListener('click', (e) => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = 'Comprobando…';
+    setTimeout(() => { b.disabled = false; b.textContent = 'Comprobar de novo'; document.getElementById('comprobacion').hidden = false; }, 700);
+  });
+
+  if (params.has('oculta')) { document.getElementById('clas-contido').hidden = true; document.getElementById('clas-oculta').hidden = false; }
+  pintarVias(); pintarPuntos(); pintarClas();
+  mostrar(params.has('benvida') ? 'benvida' : params.has('puntos') ? 'puntos' : params.has('clasificacion') ? 'clas' : 'vias');
+</script>
+</body>
+</html>

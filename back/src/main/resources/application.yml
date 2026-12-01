@@ -1,0 +1,35 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]   # back/.env, ignorado por git
+  datasource:
+    url: ${KLASIFIKA_DB_URL:jdbc:postgresql://localhost:5433/klasifika}
+    username: ${KLASIFIKA_DB_USUARIO}
+    password: ${KLASIFIKA_DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate      # el esquema lo crea Flyway; Hibernate solo comprueba que encaja
+    open-in-view: false
+  jackson:
+    deserialization:
+      accept-float-as-int: false   # 2.5 puntos debe dar error, no truncarse a 2
+logging:
+  level:
+    # Spec 012, D26: Hibernate vuelca en el registro el mensaje de PostgreSQL de un error de SQL, y ese
+    # mensaje puede llevar valores de la fila (nombres de personas). BorradoDatosService ya registra el
+    # id y el tipo del error, así que se silencia este registrador.
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "OFF"
+server:
+  # Detrás de Nginx, getRemoteAddr() da la IP real del cliente (X-Forwarded-For, solo si la
+  # petición llega de una IP interna). La necesita el límite de códigos fallidos (D9).
+  forward-headers-strategy: native
+klasifika:
+  intentos-codigo:                     # RF39: demasiados códigos fallidos desde un mismo origen
+    max-fallos: 30
+    ventana: PT10M                     # los fallos cuentan dentro de esta ventana
+    bloqueo: PT15M                     # tiempo que el origen queda bloqueado
+  admin:
+    usuario: ${KLASIFIKA_ADMIN_USUARIO:}
+    password: ${KLASIFIKA_ADMIN_PASSWORD:}
+  jwt:
+    secreto: ${KLASIFIKA_JWT_SECRET}   # mínimo 32 bytes (HS256)
+    duracion: PT12H

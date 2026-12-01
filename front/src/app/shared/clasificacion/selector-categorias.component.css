@@ -1,0 +1,26 @@
+.selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1);
+  padding: var(--esp-1);
+  margin-bottom: var(--esp-4);
+  border-radius: var(--radio-grande);
+  background: var(--gris-boton);
+}
+
+.selector button {
+  flex: 1 1 auto;
+  min-height: var(--alto-tactil);
+  padding: 0 var(--esp-4);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--principal);
+  font-weight: 600;
+}
+
+.selector button.elegida {
+  background: var(--superficie);
+  font-weight: 700;
+  box-shadow: var(--sombra-elegida);
+}

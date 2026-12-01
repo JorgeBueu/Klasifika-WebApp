@@ -1,0 +1,68 @@
+<h1>{{ 'lista.titulo' | t }}</h1>
+
+@if (aviso(); as a) {
+  <p class="aviso-atencion" role="status">{{ a | t }}</p>
+}
+
+<div class="rejilla">
+  <section class="tarjeta">
+    <app-mensajes-error [codigos]="codigosLista()" />
+    @if (cargando()) {
+      <p class="suave">{{ 'comun.cargando' | t }}</p>
+    } @else if (competiciones().length === 0 && codigosLista().length === 0) {
+      <p class="suave">{{ 'lista.baleira' | t }}</p>
+    } @else if (competiciones().length > 0) {
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'lista.nome' | t }}</th>
+            <th>{{ 'lista.data' | t }}</th>
+            <th>{{ 'lista.estado' | t }}</th>
+            <th>{{ 'lista.accions' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of competiciones(); track c.id) {
+            <tr>
+              <td class="nome">
+                <a [routerLink]="['/competiciones', c.id]">{{ c.nombre }}</a>
+              </td>
+              <td>{{ c.fechaEvento | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                <span class="estado">{{ 'estado.' + c.estado | t }}</span>
+                @if (c.sinFinalizar) {
+                  <p class="aviso-lista" role="status">{{ 'borrado.sen_finalizar.' + c.estado | t }}</p>
+                }
+              </td>
+              <td>
+                @if (c.estado !== 'EN_CURSO') {
+                  <button type="button" class="enlace peligro" (click)="pedirEliminar(c)">
+                    {{ 'lista.eliminar' | t }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <form class="tarjeta" [formGroup]="form" (ngSubmit)="crear()">
+    <h2>{{ 'lista.crear.titulo' | t }}</h2>
+    <label for="nombre">{{ 'lista.crear.nome' | t }}</label>
+    <input id="nombre" type="text" formControlName="nombre" />
+    <label for="fecha">{{ 'lista.crear.data' | t }}</label>
+    <input id="fecha" type="date" formControlName="fechaEvento" [min]="hoy()" (focus)="actualizarHoy()" />
+    <app-mensajes-error [codigos]="codigosCrear()" />
+    <button type="submit" class="boton" [disabled]="creando()">
+      {{ (creando() ? 'lista.crear.creando' : 'lista.crear.boton') | t }}
+    </button>
+  </form>
+</div>
+
+<app-dialogo-eliminar-competicion
+  [competicion]="eliminando()"
+  (confirmado)="confirmarEliminar()"
+  (cancelado)="cancelarEliminar()"
+/>

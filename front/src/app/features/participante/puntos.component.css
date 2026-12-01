@@ -1,0 +1,50 @@
+.sen-conexion {
+  margin: 0 0 var(--esp-3);
+  color: var(--texto-suave);
+  font-size: var(--letra-pequena);
+}
+
+.integrante {
+  margin-bottom: var(--esp-4);
+  gap: var(--esp-2);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+  color: var(--principal);
+}
+
+h3 {
+  margin: var(--esp-2) 0 0;
+  font-size: var(--letra-base);
+  color: var(--texto-suave);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--esp-1);
+}
+
+li,
+.subtotal,
+.total-equipo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 32px; /* medida */
+  margin: 0;
+}
+
+.subtotal {
+  font-weight: 600;
+}
+
+.total-equipo {
+  flex-direction: row;
+  font-size: var(--letra-media);
+  font-weight: 700;
+}

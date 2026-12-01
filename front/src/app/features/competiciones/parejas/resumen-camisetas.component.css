@@ -1,0 +1,68 @@
+:host {
+  display: inline-block;
+  min-width: 0;
+}
+
+/* El aspecto del botón es .boton y el del diálogo dialog.dialogo (styles.css). */
+.sin-salto {
+  white-space: nowrap;
+}
+
+dialog {
+  width: min(560px, calc(100vw - 32px));
+  color: var(--texto);
+}
+
+.cabecera-dialogo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-3);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+}
+
+.pie {
+  margin-top: var(--esp-4);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: var(--esp-2);
+  text-align: center;
+  border-top: 1px solid var(--borde);
+}
+
+.tabla-vertical th,
+.tabla-vertical td {
+  text-align: left;
+}
+
+.total,
+.total th,
+.total td {
+  font-weight: 700;
+}
+
+.tabla-vertical {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .tabla-horizontal {
+    display: none;
+  }
+
+  .tabla-vertical {
+    display: table;
+  }
+}

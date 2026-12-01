@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasifika · Acceso (boceto B24)</title>
+<!-- Boceto B24: as dúas portas de entrada co estilo muro. Acceso (organización e monitores, usuario e contrasinal: /acceso)
+     e Código (participantes, móbil: /entrar). Textos de gl.ts.
+     Abre na pantalla do código, coma a app (/ sen sesión leva a /entrar): os participantes son máis e coñecen menos a web.
+     Proba: ?acceso abre a de usuario e contrasinal; ?erro mostra o erro de cada pantalla. As ligazóns de abaixo cambian de pantalla.
+     Por debaixo de 600 px (móbil), as franxas pasan xusto por onde acaba a tarxeta. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#2a2a2e;font-family:Barlow,sans-serif;color:#17212b}
+/* Combinación elixida: grafito deportivo (fondo grafito, franxa Sky Blue e franxa lima), coma no B17. */
+.marco{--base:#2a2a2e;--faceta1:#2d2d32;--faceta2:#262629;--xunta:rgba(0,0,0,.3);--tnut:rgba(0,0,0,.5);--franxa1:#2d8ebc;--franxa2:#b5d334;--rugosidade:.35;position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:40px 16px}
+.muro{position:fixed;inset:0;z-index:0;overflow:hidden}
+.muro svg{position:absolute;top:0;left:0;width:2560px;height:1440px;display:block}
+.rugosidade{position:absolute;inset:0;pointer-events:none;background:url(textura-muro.webp) repeat;background-size:128px 128px;opacity:var(--rugosidade)}
+.contido{position:relative;z-index:1;width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:24px}
+/* Logo: Barlow Condensed coma na barra lateral, "fika" en lima. */
+.marca{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:52px;line-height:1;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.marca span{color:#b5d334}
+/* Tarxeta branca coma os paneis dos bocetos (esquinas de 10 px e a mesma sombra). */
+.tarxeta{width:100%;box-sizing:border-box;background:#fff;border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.35);padding:24px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;line-height:1.1}
+.explicacion{margin:-6px 0 0;color:#5f6b78;line-height:1.4}
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo label{font-size:14px;font-weight:600;color:#2d3742}
+/* Campos de 48 px e letra de 16 px: en iPhone, con menos de 16 px a páxina fai zoom ao escribir. */
+.campo input{font:inherit;font-size:16px;min-height:48px;box-sizing:border-box;width:100%;padding:0 12px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.campo input:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.campo input[aria-invalid="true"]{border-color:#b42318}
+/* Contrasinal co ollo dentro, á dereita (coma a × das categorías no B18). */
+.con-ollo{position:relative}
+.con-ollo input{padding-right:52px}
+.ollo{position:absolute;top:4px;right:4px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:#5f6b78;cursor:pointer}
+.ollo:hover{background:#f4f6f7;color:#17212b}
+.ollo:focus-visible{outline:2px solid #2679a0;outline-offset:1px}
+/* Código: grande, en maiúsculas e coas letras separadas para lelo e copialo ben. */
+.campo input.codigo{min-height:56px;font-size:24px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-align:center;font-variant-numeric:tabular-nums}
+.campo input.codigo::placeholder{font-size:16px;font-weight:400;letter-spacing:0;text-transform:none;color:#6b7785}
+.erro{display:none;margin:0;padding:10px 12px;border-radius:8px;background:#fdecea;color:#b42318;font-size:15px;line-height:1.4}
+.erro.visible{display:block}
+/* Botón principal azul (coma "Crear competición"), a todo o ancho. O lima queda para os cambios de estado. */
+.boton-principal{font:inherit;font-weight:500;font-size:17px;min-height:48px;width:100%;border:0;border-radius:8px;background:#2679a0;color:#fff;cursor:pointer}
+.boton-principal:hover{background:#226a8d}
+.boton-principal:disabled{background:#4b5a66;color:#c4ccd4;cursor:default}
+/* Ligazón á outra porta: dentro da tarxeta, baixo unha liña, en azul. Fóra quedaba sobre as franxas e non se lía. */
+.pe-tarxeta{margin:4px -24px -8px;padding:14px 24px 0;border-top:1px solid #eef1f4;text-align:center}
+.outra-porta{font:inherit;font-size:15px;font-weight:500;color:#2679a0;background:none;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.outra-porta:hover{background:#f4f6f7;color:#1f5f80}
+.outra-porta:focus-visible{outline:2px solid #2679a0;outline-offset:1px}
+.pantalla[hidden]{display:none}
+.pantalla{display:contents}
+/* Móbil: o muro enteiro, pero coas franxas movidas para que pasen xusto por onde acaba a tarxeta. */
+@media (max-width:600px){
+  .marco{justify-content:flex-start;padding:56px 16px 32px}
+  /* As franxas baixan ata onde acaba a tarxeta (o JS calcula a altura): o logo queda sobre grafito liso. */
+  .muro{position:absolute}
+  .muro svg{top:var(--franxas-top,-100px);left:-140px}
+  .marca{font-size:44px}
+  .contido{gap:32px}
+  .tarxeta{padding:20px}
+  .pe-tarxeta{margin:4px -20px -4px;padding:14px 20px 0}
+}
+</style>
+</head>
+<body>
+<div class="marco">
+  <div class="muro" aria-hidden="true">
+    <svg width="2560" height="1440" viewBox="0 0 2560 1440">
+      <defs>
+        <pattern id="tnuts" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.9" fill="var(--tnut)"/><circle cx="30" cy="30" r="1.9" fill="var(--tnut)"/></pattern>
+      </defs>
+      <rect width="2560" height="1440" fill="var(--base)"/>
+      <polygon points="0,0 2560,0 2560,230 0,330" fill="var(--faceta1)"/>
+      <polygon points="0,930 2560,1010 2560,1440 0,1440" fill="var(--faceta2)"/>
+      <polyline points="-100,650 380,790 820,700 1200,850 1640,690 2100,510 2700,390" fill="none" stroke="var(--franxa2)" stroke-width="90" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <polyline points="-100,560 380,700 820,610 1200,760 1640,600 2700,880" fill="none" stroke="var(--franxa1)" stroke-width="120" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <path d="M0 330L2560 230M0 930L2560 1010M640 0V1440M1280 0V1440M1920 0V1440" stroke="var(--xunta)" stroke-width="2" fill="none"/>
+      <rect width="2560" height="1440" fill="url(#tnuts)"/>
+    </svg>
+    <div class="rugosidade"></div>
+  </div>
+
+  <main class="contido">
+    <p class="marca" aria-label="Klasifika">Klasi<span>fika</span></p>
+
+    <!-- Código (/entrar): participantes, desde o móbil. É a pantalla á que leva / se non hai sesión. -->
+    <div class="pantalla" id="p-codigo">
+      <form class="tarxeta" id="f-codigo" novalidate>
+        <h1>Acceso de participantes</h1>   <!-- texto novo (entrada.titulo): fai parella con "Acceso da organización" -->
+        <!-- Texto novo (entrada.explicacion): vale para parellas e individual; o de "crear conta" non lle importa ao participante. -->
+        <p class="explicacion">Escribe o código que recibiches ao inscribirte.</p>
+        <div class="campo">
+          <label for="codigo">Código de inscrición</label>
+          <input id="codigo" class="codigo" type="text" placeholder="Por exemplo, K7M-4XQ" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="7">
+        </div>
+        <p class="erro" id="erro-codigo" role="alert">O código non é válido. Revísao e proba de novo.</p>
+        <button type="submit" class="boton-principal" id="buscar">Continuar</button>   <!-- texto novo (entrada.buscar): aínda non entra, despois vén o equipo -->
+        <p class="pe-tarxeta"><button type="button" class="outra-porta" data-ir="acceso">Acceso da organización</button></p>
+      </form>
+    </div>
+    <!-- Acceso (/acceso): organización e monitores; ao entrar, cada un vai á súa pantalla segundo o rol. -->
+    <div class="pantalla" id="p-acceso" hidden>
+      <form class="tarxeta" id="f-acceso" novalidate>
+        <h1>Acceso da organización</h1>
+        <p class="explicacion">Entra co teu usuario para xestionar as competicións.</p>
+        <div class="campo">
+          <label for="usuario">Usuario</label>
+          <input id="usuario" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+        </div>
+        <div class="campo">
+          <label for="contrasinal">Contrasinal</label>
+          <div class="con-ollo">
+            <input id="contrasinal" type="password" autocomplete="current-password">
+            <button type="button" class="ollo" id="ollo" aria-label="Mostrar o contrasinal" aria-pressed="false" title="Mostrar o contrasinal"></button>
+          </div>
+        </div>
+        <p class="erro" id="erro-acceso" role="alert">Usuario ou contrasinal incorrectos.</p>
+        <button type="submit" class="boton-principal" id="entrar">Entrar</button>
+        <!-- Texto novo: hoxe /acceso non ten ligazón á pantalla do código. -->
+        <p class="pe-tarxeta"><button type="button" class="outra-porta" data-ir="codigo">Tes un código de inscrición?</button></p>
+      </form>
+    </div>
+
+  </main>
+</div>
+<script>
+  const params = new URLSearchParams(location.search);
+  const OLLO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const OLLO_NON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+
+  // ---- Cambiar de porta (no boceto; na app son /acceso e /entrar) ----
+  function mostrar(cal) {
+    document.getElementById('p-acceso').hidden = cal !== 'acceso';
+    document.getElementById('p-codigo').hidden = cal !== 'codigo';
+    document.getElementById(cal === 'acceso' ? 'usuario' : 'codigo').focus();
+    colocarFranxas();
+  }
+  // Móbil: move o debuxo do muro para que o centro da franxa azul (y ≈ 665 no SVG, nesta zona) quede 40 px por debaixo da tarxeta.
+  function colocarFranxas() {
+    const tarxeta = [...document.querySelectorAll('.pantalla')].find((p) => !p.hidden).querySelector('.tarxeta');
+    const abaixo = tarxeta.getBoundingClientRect().bottom + window.scrollY;
+    document.querySelector('.marco').style.setProperty('--franxas-top', Math.round(abaixo + 40 - 665) + 'px');
+  }
+  window.addEventListener('resize', colocarFranxas);
+  document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => mostrar(b.dataset.ir)));
+
+  // ---- Ollo do contrasinal ----
+  const ollo = document.getElementById('ollo'), contrasinal = document.getElementById('contrasinal');
+  ollo.innerHTML = OLLO;
+  ollo.addEventListener('click', () => {
+    const ver = contrasinal.type === 'password';
+    contrasinal.type = ver ? 'text' : 'password';
+    ollo.innerHTML = ver ? OLLO_NON : OLLO;
+    ollo.setAttribute('aria-pressed', String(ver));
+    const t = ver ? 'Ocultar o contrasinal' : 'Mostrar o contrasinal';
+    ollo.setAttribute('aria-label', t); ollo.title = t;
+    contrasinal.focus();
+  });
+
+  // ---- Código: maiúsculas e guión despois da terceira letra mentres se escribe (K7M-4XQ) ----
+  const codigo = document.getElementById('codigo');
+  codigo.addEventListener('input', () => {
+    const limpo = codigo.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    codigo.value = limpo.length > 3 ? limpo.slice(0, 3) + '-' + limpo.slice(3) : limpo;
+  });
+
+  // ---- Envío simulado: no boceto, ?erro mostra o erro; se non, "Entrando…" / "Buscando…" ----
+  function enviar(form, boton, textoEnviando, erro, campos) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const texto = boton.textContent;
+      boton.disabled = true; boton.textContent = textoEnviando;
+      setTimeout(() => {
+        boton.disabled = false; boton.textContent = texto;
+        const mal = params.has('erro');
+        erro.classList.toggle('visible', mal);
+        campos.forEach((c) => c.setAttribute('aria-invalid', String(mal)));
+        if (mal) campos[0].focus();
+        colocarFranxas();   // o erro fai a tarxeta máis alta
+      }, 700);
+    });
+  }
+  enviar(document.getElementById('f-acceso'), document.getElementById('entrar'), 'Entrando…', document.getElementById('erro-acceso'), [document.getElementById('usuario'), contrasinal]);
+  enviar(document.getElementById('f-codigo'), document.getElementById('buscar'), 'Comprobando…', document.getElementById('erro-codigo'), [codigo]);
+
+  if (params.has('erro')) {
+    document.querySelectorAll('.erro').forEach((x) => x.classList.add('visible'));
+    document.getElementById('usuario').value = 'bonobo'; contrasinal.value = 'contrasinal';
+    codigo.value = 'K7M-4XZ';
+    document.querySelectorAll('.campo input').forEach((c) => c.setAttribute('aria-invalid', 'true'));
+  }
+  mostrar(params.has('acceso') ? 'acceso' : 'codigo');
+</script>
+</body>
+</html>

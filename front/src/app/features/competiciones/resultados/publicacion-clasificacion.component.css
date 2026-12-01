@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+.publicacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3) var(--esp-4);
+}
+
+.publicacion p {
+  margin: 0;
+}
+
+.publicacion app-mensajes-error {
+  flex: 1 1 100%;
+}
+
+.suave {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.axuda {
+  margin: var(--esp-2) 0 0;
+  font-size: var(--letra-pequena);
+  color: var(--texto-suave);
+}

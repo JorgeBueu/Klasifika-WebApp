@@ -1,0 +1,14 @@
+<div class="marco">
+  <nav class="barra">
+    <div class="marca logo">{{ 'marca.inicio' | t }}<span>{{ 'marca.fin' | t }}</span></div>
+    <div class="etiqueta">{{ 'marco.organizacion' | t }}</div>
+    <div class="usuario">{{ auth.nombreCompleto() }}</div>
+    <a routerLink="/competiciones" routerLinkActive="activo" class="enlace">{{
+      'marco.competiciones' | t
+    }}</a>
+    <button type="button" class="pechar" (click)="auth.logout()">{{ 'marco.pechar' | t }}</button>
+  </nav>
+  <main class="contenido">
+    <router-outlet />
+  </main>
+</div>

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "back",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd back && .\\mvnw.cmd spring-boot:run"],
+      "port": 8080
+    },
+    {
+      "name": "front",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd front && npm start"],
+      "port": 4200
+    }
+  ]
+}

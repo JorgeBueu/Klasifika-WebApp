@@ -1,0 +1,33 @@
+.resultados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  margin-top: var(--esp-8);
+}
+
+.nivel-estrecho,
+.nivel-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.nivel-ficha:focus {
+  outline: none;
+}
+
+.nivel-estrecho {
+  max-width: 640px;
+}
+
+.sen-conexion {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--letra-pequena);
+}
+
+.titulo-edicion {
+  margin: 0;
+  font-size: var(--letra-titulo);
+  color: var(--principal);
+}

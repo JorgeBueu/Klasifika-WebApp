@@ -1,0 +1,30 @@
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  padding: var(--esp-2) var(--esp-4);
+  min-height: var(--alto-barra);
+  background: var(--principal);
+  color: var(--superficie);
+  box-shadow: var(--sombra-barra);
+}
+
+.nombre {
+  font-size: var(--letra-media);
+  font-weight: 700;
+}
+
+.pechar {
+  min-height: var(--alto-tactil);
+  padding: 0 var(--esp-4);
+  border-radius: var(--radio-medio);
+  border: 1.5px solid var(--superficie);
+  background: transparent;
+  color: var(--superficie);
+  font-size: var(--letra-base);
+  font-weight: 700;
+}

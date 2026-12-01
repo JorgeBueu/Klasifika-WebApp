@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasifika · San Granito 2027 · Vías e monitores (boceto B19)</title>
+<!-- Boceto B19: Vías e monitores de San Granito 2027 ("Inscrición aberta"), co estilo do B18.
+     Só a asignación de monitor a cada vía; os monitores xestiónanse en "Monitores" (barra lateral).
+     Os cambios gárdanse con "Gardar". Nomes de monitores ficticios. Proba: botón « / » para pregar a barra. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#2a2a2e;font-family:Barlow,sans-serif;color:#17212b}
+.marco{position:relative;min-height:100vh;display:flex}
+/* Combinación elixida: grafito deportivo (fondo grafito, franxa Sky Blue e franxa lima). */
+.marco{--base:#2a2a2e;--faceta1:#2d2d32;--faceta2:#262629;--xunta:rgba(0,0,0,.3);--tnut:rgba(0,0,0,.5);--franxa1:#2d8ebc;--franxa2:#b5d334;--titulo:#fff;--subtitulo:#dce3e8;--sombra-titulo:0 2px 10px rgba(0,0,0,.45);--rugosidade:.35;--boton-fondo:#fff;--boton-texto:#17212b;--sombra-taboa:0 14px 32px rgba(0,0,0,.35)}
+.muro{position:fixed;inset:0;z-index:0;overflow:hidden}
+/* Lenzo de tamaño fixo: paneis, franxas e T-nuts miden o mesmo en calquera pantalla. */
+.muro svg{position:absolute;top:0;left:0;width:2560px;height:1440px;display:block}
+/* Rugosidade: baldosa calculada unha vez (generar_textura.py); o navegador só a repite. */
+.rugosidade{position:absolute;inset:0;pointer-events:none;background:url(textura-muro.webp) repeat;background-size:128px 128px;opacity:var(--rugosidade)}
+.media{--rugosidade:.7 !important}
+.marcada{--rugosidade:1 !important}
+aside{position:sticky;top:0;z-index:1;flex:0 0 216px;box-sizing:border-box;height:100vh;align-self:flex-start;background:rgba(19,23,21,.94);color:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:4px;box-shadow:6px 0 24px rgba(0,0,0,.35)}
+.marca{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px}
+/* "fika" do logo en lima, o mesmo da franxa. */
+.marca span{color:#b5d334}
+.cab-barra{display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 12px}
+.org{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;color:#dce3e8;padding:4px 12px 20px}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:#dce3e8;text-decoration:none;font-weight:600;white-space:nowrap;font:inherit;font-weight:600;background:transparent;border:0;cursor:pointer;width:100%;box-sizing:border-box}
+.nav:hover{background:rgba(255,255,255,.08)}
+/* Enlace activo: branco con texto escuro, coma o botón "Nova competición". */
+.nav.on{background:#fff;color:#17212b}
+.ib{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:8px;color:#b8c3cc;cursor:pointer}
+.ib:hover{background:rgba(255,255,255,.08);color:#fff}
+.pe{margin-top:auto;border-top:1px solid #3b4a58;padding-top:12px}
+/* Barra pregada: 64 px, só iconas (o nome vai no title). */
+.pregada aside{flex-basis:64px}
+.pregada .texto,.pregada .org,.pregada .marca-longa{display:none}
+.marca-curta{display:none}
+.pregada .marca-curta{display:block}
+.pregada .cab-barra{flex-direction:column;padding:0;gap:4px}
+.pregada .nav{justify-content:center;padding:0;width:40px;margin:0 auto}
+.pregada .xirar{transform:rotate(180deg)}
+main{position:relative;z-index:1;flex:1 1 auto;min-width:0;box-sizing:border-box;padding:32px 40px 48px;display:flex;flex-direction:column;gap:36px}
+.cabeceira{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+/* Título da páxina: mesma letra que as seccións e o logo (Barlow Condensed), máis grande para marcar a xerarquía. */
+h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:700;color:var(--titulo);text-shadow:var(--sombra-titulo)}
+.boton-claro{font:inherit;font-weight:700;background:var(--boton-fondo);color:var(--boton-texto);border:0;border-radius:8px;padding:0 20px;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.seccion{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;color:var(--titulo);font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;text-shadow:var(--sombra-titulo)}
+.seccion span{font-family:Barlow,sans-serif;font-size:16px;font-weight:600;color:var(--subtitulo)}
+.taboa{background:#fff;border:1px solid #dfe4ea;border-radius:10px;overflow:hidden;box-shadow:var(--sombra-taboa)}
+.fila{display:grid;align-items:center;gap:16px;padding:0 20px;min-height:60px;border-top:1px solid #dfe4ea;text-decoration:none;color:#17212b}
+a.fila:hover{background:#f4f6f7}
+.fila.cab{min-height:40px;font-size:13px;font-weight:600;color:#5f6b78;border-top:0}
+/* As dúas táboas usan as mesmas columnas para que queden aliñadas. */
+.activa,.final{grid-template-columns:minmax(0,2.6fr) minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr) 24px}
+.final .dobre{grid-column:span 2}
+/* Primeira columna sen negra (coma o resto das celas). */
+.nome{font-weight:400}
+.suave{color:#5f6b78}
+.data{font-variant-numeric:tabular-nums}
+.baleiro{display:none;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 20px}
+.sen-activas .baleiro{display:flex}
+.sen-activas .con-activas{display:none}
+/* Formulario "Nova competición" despregable baixo a cabeceira (en vez de diálogo). Panel branco coma as táboas.
+   Desprégase animando grid-template-rows (0fr -> 1fr): barato, sen medir alturas con JS. */
+.despregable{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.despregable.aberto{grid-template-rows:1fr}
+.despregable>div{overflow:hidden}
+.nova-seccion{padding-top:28px}
+.bloque-nova{background:#fff;border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.35);padding:20px 20px 18px;display:flex;flex-direction:column;gap:14px;color:#17212b}
+.fila-form{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo.nome-campo{flex:2 1 280px}
+.campo.data-campo{flex:1 1 180px}
+.campo label{font-size:14px;line-height:18px;font-weight:600;color:#2d3742}
+.campo input{font:inherit;font-size:16px;min-height:44px;box-sizing:border-box;padding:0 12px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.campo input:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.campo input[aria-invalid="true"]{border-color:#b42318}
+.erro{display:none;margin:0;font-size:14px;color:#b42318}
+.erro.visible{display:block}
+/* Os botóns van na mesma liña que os campos, aliñados coas caixas (non coas etiquetas). */
+.botons{display:flex;gap:10px;padding-top:24px;margin-left:auto}
+/* "Cancelar": texto gris (#5f6b78, o mesmo das cifras suaves da táboa; 5,4:1) para que pese menos que "Crear". Ao pasar o rato escurece. */
+.boton-secundario{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #c4ccd4;background:#fff;color:#5f6b78;cursor:pointer}
+.boton-secundario:hover{background:#f4f6f7;color:#17212b}
+/* "Crear competición": Sky Blue escurecido un 15 % (#2679a0, 4,9:1 co branco), o mesmo azul que o contorno dos campos activos. */
+.boton-principal{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:8px;border:0;background:#2679a0;color:#fff;cursor:pointer;white-space:nowrap}
+.boton-principal:hover{background:#226a8d}
+/* Co bloque aberto o botón escóndese (visibility: segue ocupando o seu sitio e a cabeceira non salta). */
+.boton-claro[aria-expanded="true"]{visibility:hidden}
+/* Botóns sen negra (peso medio, 500) e sen sombra: ningún botón "flota" por riba das táboas. */
+.boton-claro,.boton-principal,.boton-secundario,.boton,.boton-perigo,.menu [role="menuitem"]{font-weight:500}
+.boton-claro{box-shadow:none}
+/* Botóns da cabeceira (Nova competición, Gardar, cambio de estado): peso normal, 400. Con 500 seguían parecendo en negra. */
+.cabeceira .boton-claro,.cabeceira .boton-principal{font-weight:400}
+/* ---- Interior da competición (B18) ---- */
+/* "Competicións" é o pai: sen fondo, pero co texto branco para indicar que estás dentro. */
+.nav.pai{color:#fff}
+.subnav{display:flex;flex-direction:column;gap:2px;margin:2px 0 10px 10px;padding-left:8px;border-left:1px solid #3b4a58}
+.subnav .comp{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;color:#fff;padding:6px 12px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subnav .nav{min-height:40px;font-weight:500;padding:0 10px;gap:10px}
+.subnav .nav.on{font-weight:600}
+.pregada .subnav{margin:4px 0 8px;padding:6px 0 0;border-left:0;border-top:1px solid #3b4a58}
+.pregada .subnav .comp{display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;color:#dce3e8;font-size:16px;font-variant-numeric:tabular-nums}
+.estado-actual{font-weight:700;color:#fff}
+.panel{background:#fff;border-radius:10px;box-shadow:var(--sombra-taboa);padding:20px;color:#17212b}
+.grella{display:grid;gap:16px 20px;align-items:start}
+.tres{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+.catro{grid-template-columns:repeat(4,minmax(0,1fr))}
+.campo select{font:inherit;font-size:16px;min-height:44px;box-sizing:border-box;padding:0 12px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.campo select:disabled{background:#f4f6f7;color:#5f6b78}
+.campo select:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.axuda{margin:0;font-size:13px;line-height:1.4;color:#5f6b78}
+/* "Empezar competición" (e "Abrir inscricións", "Finalizar"): a acción importante, en lima co texto escuro (9,6:1). */
+.boton-lima{background:#b5d334;color:#17212b}
+.boton-lima:hover{background:#a7c230}
+.numero-probas input{max-width:120px}
+.subtitulo-niveis{margin:6px 0 0;font-size:14px;font-weight:600;color:#2d3742}
+.niveis{display:flex;flex-direction:column}
+.niveis .nivel:first-child{border-top:0}
+.botons-niveis{display:flex;gap:10px;flex-wrap:wrap}
+.boton-secundario.pequeno{min-height:40px;padding:0 14px;font-size:15px}
+.boton-secundario:disabled{opacity:.45;cursor:not-allowed}
+.exemplo{margin:0;padding:10px 12px;border-radius:8px;background:#f4f6f7;color:#2d3742;font-size:14px}
+.nivel{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid #eef1f4}
+.pts-campo{display:flex;align-items:center;gap:8px;color:#5f6b78;font-size:14px}
+.pts-campo input{font:inherit;font-size:16px;width:84px;min-height:40px;box-sizing:border-box;padding:0 10px;text-align:right;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;font-variant-numeric:tabular-nums}
+.pts-campo input:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.ib-claro{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:8px;color:#5f6b78;cursor:pointer}
+.ib-claro:hover{background:#f4f6f7;color:#17212b}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Vermello só para o que borra: texto e borde vermellos, sen recheo (o diálogo de confirmación leva o botón cheo). */
+.boton-perigo{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #b42318;background:#fff;color:#b42318;cursor:pointer}
+.boton-perigo:hover{background:#fdecea}
+@media (max-width:1100px){
+  .tres{grid-template-columns:1fr 1fr}
+  .tres .campo:first-child{grid-column:1/-1}
+  .catro{grid-template-columns:1fr 1fr}
+}
+/* Separación única: 36 px entre seccións (gap de main) e 10 px entre título e panel (.seccion). */
+.tarxeta{display:flex;flex-direction:column;gap:14px}
+.tarxeta .botons-niveis{margin-top:auto;padding-top:4px}
+/* Accións da cabeceira. */
+.accions-cabeceira{display:flex;align-items:center;gap:10px}
+.boton-principal:disabled{background:#4b5a66;color:#c4ccd4;cursor:not-allowed}
+.menu-mais{position:relative}
+.boton-mais{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.boton-mais:hover,.boton-mais[aria-expanded="true"]{background:rgba(255,255,255,.22)}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:3;min-width:230px;padding:6px;border-radius:10px;background:#fff;box-shadow:0 14px 32px rgba(0,0,0,.4)}
+.menu[hidden]{display:none}
+.menu [role="menuitem"]{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;font:inherit;font-weight:400;color:#17212b;text-align:left;cursor:pointer}
+/* Opcións dos menús: sen negra e iluminadas ao pasar o rato ou co teclado. */
+.menu [role="menuitem"]:hover,.menu [role="menuitem"]:focus-visible{background:#eef1f4;outline:none}
+/* "Eliminar…" ilumínase en vermello claro (a regra gris de arriba gañaba por ser máis específica). */
+.menu [role="menuitem"].menu-perigo:hover,.menu [role="menuitem"].menu-perigo:focus-visible{background:#fdecea}
+.menu-perigo{color:#b42318}
+.menu-perigo:hover,.menu-perigo:focus{background:#fdecea;outline:none}
+.cat-campo{position:relative}
+.cat-campo input{width:100%;font:inherit;font-size:16px;min-height:44px;box-sizing:border-box;padding:0 44px 0 12px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.cat-campo input:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.quitar-cat{position:absolute;top:2px;right:2px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:#5f6b78;cursor:pointer}
+.quitar-cat:hover{background:#fdecea;color:#b42318}
+/* Catro tarxetas en dúas filas; dentro de cada fila, todas da mesma altura (botóns e exemplo pegados abaixo). */
+.fila-seccions{display:grid;gap:20px;align-items:stretch}
+.datos-cats{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.metades{grid-template-columns:1fr 1fr}
+.fila-seccions>section{display:flex;flex-direction:column;min-width:0}
+.fila-seccions>section>.panel{flex:1 1 auto}
+.dous{grid-template-columns:1fr 1fr}
+.dous .enteiro{grid-column:1/-1}
+/* Categorías: lista vertical, un campo debaixo doutro, coa × dentro á dereita. */
+.cats-lista{display:flex;flex-direction:column;gap:10px}
+.seccion .gardado{margin-left:10px;font-family:Barlow,sans-serif;font-size:15px;font-weight:600;color:#b5d334;text-shadow:none}
+@media (max-width:1100px){.datos-cats,.metades{grid-template-columns:1fr;gap:36px}}
+/* Aviso sen categorías: gris, coma o recadro do exemplo de Bloques e Vías, para que non chame a atención. */
+.aviso-baleiro{margin:0;padding:10px 12px;border-radius:8px;background:#f4f6f7;color:#2d3742;font-size:14px;line-height:1.4}
+.aviso-baleiro[hidden]{display:none}
+/* ---- Formato de táboa en Datos básicos (coma Activas e Finalizadas) ---- */
+.taboa-tarxeta{display:flex;flex-direction:column;flex:1 1 auto}
+.fila-seccions>section>.taboa{flex:1 1 auto}
+.un-col{grid-template-columns:minmax(0,1fr)}
+.arriba-taboa{padding:20px 20px 18px}
+.fila.cab.con-liña{border-top:1px solid #dfe4ea}
+.puntos-col{grid-template-columns:minmax(0,1fr) 124px}
+/* Pé sen liña: a última fila mide coma as demais e o espazo libre ata os botóns queda en branco. */
+.pe-taboa{margin-top:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+/* A última fila de cada táboa cérrase coa súa liña, igual que as demais; despois, sen máis liñas. */
+.taboa-tarxeta [role="group"] > .fila:last-child,.taboa-tarxeta [role="list"] > .fila:last-child{border-bottom:1px solid #dfe4ea}
+/* Táboa de puntos dentro da tarxeta de Bloques/Vías: mesmo formato que as táboas, sen sombra (vai dentro dun panel). */
+.taboa-interior{box-shadow:none}
+.pe-tarxeta{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding-top:6px}
+/* ---- Vías e monitores (B19) ---- */
+.asig select{font:inherit;font-size:16px;min-height:40px;min-width:220px;box-sizing:border-box;padding:0 10px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.asig select:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.asig select.sen{color:#5f6b78}
+.ligazon-boton{display:inline-flex;align-items:center;text-decoration:none}
+/* Táboas dentro dunha fila de tarxetas: estíranse á mesma altura; o pé (Xestionar monitores) queda abaixo. */
+.taboa-tarxeta{display:flex;flex-direction:column;flex:1 1 auto}
+.asig{grid-template-columns:minmax(0,1fr) 240px}
+.un-col{grid-template-columns:minmax(0,1fr)}
+.pe-taboa{margin-top:auto;padding:16px 20px;align-items:flex-start}
+/* A última fila de cada táboa cérrase coa súa liña, igual que as demais; despois, sen máis liñas. */
+.taboa-tarxeta [role="group"] > .fila:last-child,.taboa-tarxeta [role="list"] > .fila:last-child{border-bottom:1px solid #dfe4ea}
+</style>
+</head>
+<body>
+<div class="marco" id="marco">
+
+  <div class="muro" aria-hidden="true">
+    <svg width="2560" height="1440" viewBox="0 0 2560 1440">
+      <defs>
+        <pattern id="tnuts" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.9" fill="var(--tnut)"/><circle cx="30" cy="30" r="1.9" fill="var(--tnut)"/></pattern>
+      </defs>
+      <rect width="2560" height="1440" fill="var(--base)"/>
+      <!-- Facetas suaves: cambios de inclinación con luz desde arriba (máis claro arriba, algo máis escuro abaixo) -->
+      <polygon points="0,0 2560,0 2560,230 0,330" fill="var(--faceta1)"/>
+      <polygon points="0,930 2560,1010 2560,1440 0,1440" fill="var(--faceta2)"/>
+      <!-- Franxas de cor -->
+      <polyline points="-100,650 380,790 820,700 1200,850 1640,690 2100,510 2700,390" fill="none" stroke="var(--franxa2)" stroke-width="90" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <polyline points="-100,560 380,700 820,610 1200,760 1640,600 2700,880" fill="none" stroke="var(--franxa1)" stroke-width="120" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <!-- Xuntas dos paneis: cada liña vai de bordo a bordo, así que todas se cortan entre si e ningunha queda solta -->
+      <path d="M0 330L2560 230M0 930L2560 1010M640 0V1440M1280 0V1440M1920 0V1440" stroke="var(--xunta)" stroke-width="2" fill="none"/>
+      <rect width="2560" height="1440" fill="url(#tnuts)"/>
+    </svg>
+    <div class="rugosidade"></div>
+  </div>
+
+  <aside>
+    <div class="cab-barra">
+      <div class="marca marca-longa">Klasi<span>fika</span></div>
+      <div class="marca marca-curta">K<span>f</span></div>
+      <button type="button" class="ib" id="pregar" aria-label="Contraer a barra"><svg class="xirar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+    </div>
+    <div class="org">Bonobo</div>
+    <a href="#" class="nav pai" title="Competicións"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="texto">Competicións</span></a>
+    <!-- Navegación da competición aberta: os apartados do estado actual (apartadosDe en apartados.ts). -->
+    <nav class="subnav" aria-label="San Granito 2027">
+      <div class="comp" title="San Granito 2027">San Granito 2027</div>
+      <a href="#" class="nav" title="Datos básicos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="texto">Datos básicos</span></a>
+      <a href="#" class="nav on" aria-current="page" title="Vías e monitores"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span class="texto">Vías e monitores</span></a>
+      <a href="#" class="nav" title="Parellas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="texto">Parellas</span></a>
+      <a href="#" class="nav" title="Público"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="texto">Público</span></a>
+    </nav>
+    <a href="#" class="nav" title="Monitores"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="texto">Monitores</span></a>
+    <div class="pe">
+      <button type="button" class="nav" title="Pechar sesión"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="texto">Pechar sesión</span></button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Cabeceira compacta: unha liña de título e unha de datos; o cambio de estado á dereita. Substitúe a barra de estados non pulsable. -->
+    <div class="cabeceira">
+      <div>
+        <h1>San Granito 2027</h1>
+        <p class="meta"><span class="estado-actual">Inscrición aberta</span><span aria-hidden="true">·</span>19/06/2027<span aria-hidden="true">·</span>Por parellas<span aria-hidden="true">·</span>24 equipos</p>
+      </div>
+      <!-- Accións da competición, xuntas: Gardar (Datos e Probas), cambio de estado e máis accións (Eliminar). -->
+      <div class="accions-cabeceira">
+        <button type="button" class="boton-principal" id="gardar" disabled>Gardar</button>
+        <button type="button" class="boton-claro boton-lima"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Empezar competición</button>
+        <div class="menu-mais">
+          <button type="button" class="boton-mais" id="boton-mais" aria-label="Máis accións" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-mais"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+          <!-- Abre o diálogo de confirmación actual (dialogo-eliminar-competicion). Nunca en EN_CURSO. -->
+          <div class="menu" id="menu-mais" role="menu" hidden>
+            <button type="button" role="menuitem" class="menu-perigo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Eliminar competición</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vías e monitores: só a asignación. Os monitores créanse e xestiónanse en "Monitores" (barra lateral),
+         que son da organización. Os cambios gárdanse con "Gardar", coma no resto (mesmo criterio en todas as pantallas). -->
+    <div class="fila-seccions datos-cats">
+      <section aria-labelledby="t-vias-asig" data-gardar>
+        <h2 class="seccion" id="t-vias-asig">Vías <span>6</span></h2>
+        <!-- Mesmo formato de táboa que Activas e Finalizadas: cabeceira gris de 40 px, filas de 60 px con liñas de bordo a bordo. -->
+        <div class="taboa taboa-tarxeta">
+          <div class="fila cab asig" aria-hidden="true"><span>Proba</span><span>Monitor asignado</span></div>
+          <div role="group" aria-labelledby="t-vias-asig">
+            <div class="fila asig">
+              <label for="via-1" class="nome">Vía 1</label>
+              <select id="via-1" class="selector-monitor" data-gardado="Ana Souto"><option value="">Sen monitor</option><option selected>Ana Souto</option><option>Brais Lago</option><option>Carla Rial</option><option>Diego Varela</option></select>
+            </div>
+            <div class="fila asig">
+              <label for="via-2" class="nome">Vía 2</label>
+              <select id="via-2" class="selector-monitor" data-gardado="Ana Souto"><option value="">Sen monitor</option><option selected>Ana Souto</option><option>Brais Lago</option><option>Carla Rial</option><option>Diego Varela</option></select>
+            </div>
+            <div class="fila asig">
+              <label for="via-3" class="nome">Vía 3</label>
+              <select id="via-3" class="selector-monitor" data-gardado="Brais Lago"><option value="">Sen monitor</option><option>Ana Souto</option><option selected>Brais Lago</option><option>Carla Rial</option><option>Diego Varela</option></select>
+            </div>
+            <div class="fila asig">
+              <label for="via-4" class="nome">Vía 4</label>
+              <select id="via-4" class="selector-monitor sen" data-gardado=""><option value="" selected>Sen monitor</option><option>Ana Souto</option><option>Brais Lago</option><option>Carla Rial</option><option>Diego Varela</option></select>
+            </div>
+            <div class="fila asig">
+              <label for="via-5" class="nome">Vía 5</label>
+              <select id="via-5" class="selector-monitor" data-gardado="Carla Rial"><option value="">Sen monitor</option><option>Ana Souto</option><option>Brais Lago</option><option selected>Carla Rial</option><option>Diego Varela</option></select>
+            </div>
+            <div class="fila asig">
+              <label for="via-6" class="nome">Vía 6</label>
+              <select id="via-6" class="selector-monitor sen" data-gardado=""><option value="" selected>Sen monitor</option><option>Ana Souto</option><option>Brais Lago</option><option>Carla Rial</option><option>Diego Varela</option></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="t-monitores">
+        <h2 class="seccion" id="t-monitores">Monitores <span>4</span></h2>
+        <div class="taboa taboa-tarxeta">
+          <div class="fila cab un-col" aria-hidden="true"><span>Nome</span></div>
+          <div role="list" aria-labelledby="t-monitores">
+            <div class="fila un-col" role="listitem"><span class="nome">Ana Souto</span></div>
+            <div class="fila un-col" role="listitem"><span class="nome">Brais Lago</span></div>
+            <div class="fila un-col" role="listitem"><span class="nome">Carla Rial</span></div>
+            <div class="fila un-col" role="listitem"><span class="nome">Diego Varela</span></div>
+          </div>
+          <div class="pe-taboa"><a href="#" class="boton-secundario pequeno ligazon-boton">Xestionar monitores →</a></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+  const marco = document.getElementById('marco');
+  const pregar = document.getElementById('pregar');
+  pregar.addEventListener('click', () => {
+    const pregada = marco.classList.toggle('pregada');
+    pregar.setAttribute('aria-label', pregada ? 'Expandir a barra' : 'Contraer a barra');
+  });
+  const rugosidade = new URLSearchParams(location.search).get('rugosidade');
+  if (rugosidade === 'media' || rugosidade === 'marcada') marco.classList.add(rugosidade);
+
+  // ---- Menú ⋯ (Máis accións) ----
+  const botonMais = document.getElementById('boton-mais'), menu = document.getElementById('menu-mais');
+  function menuAberto(aberto) {
+    menu.hidden = !aberto; botonMais.setAttribute('aria-expanded', String(aberto));
+    if (aberto) menu.querySelector('[role="menuitem"]').focus();
+  }
+  botonMais.addEventListener('click', () => menuAberto(menu.hidden));
+  menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { menuAberto(false); botonMais.focus(); } });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.menu-mais')) menuAberto(false); });
+
+  // ---- Asignación: os cambios activan "Gardar"; resumo de vías sen monitor e vías por monitor ----
+  const selectores = [...document.querySelectorAll('.selector-monitor')];
+  const botonGardar = document.getElementById('gardar');
+  function resumir() {
+    selectores.forEach((s) => s.classList.toggle('sen', !s.value));
+  }
+  selectores.forEach((s) => s.addEventListener('change', () => { botonGardar.disabled = false; resumir(); }));
+  botonGardar.addEventListener('click', () => {
+    selectores.forEach((s) => { s.dataset.gardado = s.value; [...s.options].forEach((o) => { o.defaultSelected = o.selected; }); });
+    botonGardar.disabled = true;
+  });
+  resumir();
+</script>
+</body>
+</html>

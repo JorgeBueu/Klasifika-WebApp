@@ -1,0 +1,9 @@
+.errores {
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4) var(--esp-2) var(--esp-8);
+  background: var(--error-fondo);
+  color: var(--error);
+  border-radius: var(--radio-pequeno);
+  font-size: var(--letra-base);
+  font-weight: 600;
+}

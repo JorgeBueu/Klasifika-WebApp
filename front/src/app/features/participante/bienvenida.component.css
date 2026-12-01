@@ -1,0 +1,72 @@
+h1 {
+  margin: 0;
+  font-size: var(--letra-pantalla);
+  color: var(--principal);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+}
+
+.competicion {
+  margin: 0;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+dl {
+  margin: 0;
+  display: grid;
+  gap: var(--esp-1);
+}
+
+dt {
+  margin-top: var(--esp-2);
+  font-size: var(--letra-pequena);
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+dd {
+  margin: 0;
+  font-size: var(--letra-media);
+}
+
+.gardado {
+  margin: 0;
+  color: var(--principal);
+  font-weight: 700;
+}
+
+.so-lectura {
+  margin: 0;
+  color: var(--texto-suave);
+  line-height: 1.4;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.nome-fixo {
+  margin: 0;
+  font-size: var(--letra-media);
+}
+
+.estado app-marca-estado {
+  align-self: flex-start;
+}
+
+.texto-estado,
+.comprobacion {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.comprobacion {
+  color: var(--texto-suave);
+  font-weight: 600;
+}

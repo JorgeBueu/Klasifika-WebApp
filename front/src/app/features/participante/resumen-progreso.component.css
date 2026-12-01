@@ -1,0 +1,34 @@
+:host {
+  display: block;
+  margin-bottom: var(--esp-3);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+}
+
+.fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.feitas {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.barra {
+  height: 10px; /* medida */
+  border-radius: var(--radio-pildora);
+  background: var(--gris-boton);
+  overflow: hidden;
+}
+
+.relleno {
+  height: 100%;
+  border-radius: var(--radio-pildora);
+  background: var(--principal);
+}

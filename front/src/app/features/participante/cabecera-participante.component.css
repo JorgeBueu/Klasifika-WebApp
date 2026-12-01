@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: var(--esp-4);
+  min-height: var(--alto-barra);
+  background: var(--principal);
+  color: var(--superficie);
+  box-shadow: var(--sombra-barra);
+}
+
+.nome {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--letra-titulo);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.equipo {
+  flex: none;
+  max-width: 50%;
+  padding: var(--esp-1) var(--esp-4);
+  border-radius: var(--radio-pildora);
+  background: var(--translucido-claro);
+  font-size: var(--letra-media);
+  text-align: center;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,89 @@
+h1 {
+  margin: 0 0 var(--esp-6);
+  font-size: var(--letra-pantalla);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+  color: var(--principal);
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--esp-4);
+  align-items: start;
+}
+
+.suave {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  font-size: var(--letra-pequena);
+  color: var(--texto-suave);
+  padding: var(--esp-2) var(--esp-2) var(--esp-1);
+  border-bottom: 1px solid var(--borde);
+}
+
+td {
+  padding: var(--esp-3) var(--esp-2) var(--esp-2);
+  border-bottom: 1px solid var(--borde);
+}
+
+.nome {
+  font-weight: 700;
+}
+
+.nome a {
+  color: var(--principal);
+  text-decoration: none;
+}
+
+.nome a:hover {
+  text-decoration: underline;
+}
+
+.estado {
+  background: var(--principal-claro);
+  color: var(--principal);
+  border-radius: var(--radio-pildora);
+  padding: var(--esp-1) var(--esp-3);
+  font-size: var(--letra-pequena);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* El estilo común de .aviso-atencion está en styles.css; aquí solo cambia el margen. */
+.aviso-atencion {
+  margin: 0 0 var(--esp-4);
+}
+
+/* Spec 012, RF13: aviso de competición sin finalizar, bajo el estado. */
+.aviso-lista {
+  margin: var(--esp-2) 0 0;
+  font-size: var(--letra-pequena);
+  font-weight: 600;
+  color: var(--atencion);
+}
+
+.enlace {
+  border: 0;
+  background: transparent;
+  padding: var(--esp-1) 0;
+  font-size: var(--letra-base);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.enlace.peligro {
+  color: var(--error);
+}

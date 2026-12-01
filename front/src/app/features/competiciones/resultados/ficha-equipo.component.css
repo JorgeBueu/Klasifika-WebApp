@@ -1,0 +1,150 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.cabecera-ficha {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.principal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+  padding: var(--esp-4) var(--esp-4) var(--esp-3);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--letra-titulo);
+  color: var(--principal);
+}
+
+.datos {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-6);
+}
+
+.total-fila {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.personas {
+  list-style: none;
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4) var(--esp-2);
+  background: var(--fondo);
+  border-top: 1px solid var(--borde);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.personas li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1) var(--esp-4);
+  min-height: var(--alto-compacto);
+}
+
+.persona {
+  min-width: 120px;
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--esp-6);
+  align-items: start;
+}
+
+@media (max-width: 959px) {
+  .columnas {
+    grid-template-columns: 1fr;
+  }
+}
+
+.columnas section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--letra-media);
+  color: var(--principal);
+}
+
+.suave {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+/* La tarjeta de cada prueba: el radio y los colores los da .tarjeta (styles.css). */
+.prueba {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4) var(--esp-2);
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--texto);
+}
+
+.prueba.pulsable {
+  cursor: pointer;
+}
+
+.prueba.pulsable:hover {
+  border-color: var(--principal);
+  box-shadow: var(--sombra-flotante);
+}
+
+.numero {
+  flex: none;
+  min-width: 40px;
+  font-size: var(--letra-media);
+  font-weight: 700;
+  color: var(--principal);
+  line-height: 30px;
+}
+
+.filas {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: var(--alto-compacto);
+}
+
+.quien {
+  flex: 1;
+  font-weight: 600;
+}
+
+.nivel {
+  flex: 1;
+  text-align: right;
+  color: var(--texto-suave);
+}
+
+.quien + .nivel {
+  flex: none;
+}

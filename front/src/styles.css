@@ -1,0 +1,646 @@
+/* Estilos globales de Klasifika (spec 013): tokens de diseño en :root y piezas comunes.
+   Los componentes escriben sus estilos solo con estos tokens (npm run estilos lo comprueba).
+
+   Puntos de corte. CSS no deja escribir var() dentro de @media, así que se quedan escritos
+   y se documentan aquí:
+   - 480 px de ancho: botón de estado de la competición (ancho completo).
+   - 599 px de ancho: móvil. Campos con letra de 18 px, filtros y botones de 44 px de alto.
+   - 959 px de ancho: tablet y escritorio pequeño (marco del organizador).
+   - 800 px de alto: pantallas bajas (cabecera y diálogos compactos). */
+:root {
+  /* Colores de la paleta validada con Bonobo (no cambian). */
+  --principal: #0e5a61;
+  --principal-oscuro: #0a4247;
+  --principal-claro: #e3f1ef;
+  --barra: #17212b;
+  --fondo: #f4f6f7;
+  --borde: #dfe4ea;
+  --gris-boton: #e3e8ec;
+  --hecho: #1d6b34;
+  --hecho-fondo: #dcf3e4;
+  --borde-campo: #b9c4cc;
+  --texto: #17212b;
+  --texto-suave: #5f6b78;
+  --acento: #d97a2b;
+  --acento-claro: #fbeee2;
+  --error: #a4261a;
+  --error-fondo: #fdecea;
+
+  /* Colores que antes se escribían sueltos en los componentes (mismo valor). */
+  --superficie: #ffffff;
+  --campo-desactivado: #eef1f3;
+  --atencion: #a4561a;
+  --atencion-fondo: #fdeedd;
+  --atencion-borde: #f0cfa8;
+  --error-oscuro: #831e14;
+  --texto-apagado: #6b6b6b;
+  --info: #1d4f8c;
+  --info-fondo: #e3eefb;
+  --neutro: #4a5561;
+  --neutro-fondo: #eceff2;
+  --barra-texto: #dce3e8;
+  --barra-texto-suave: #b8c3cc;
+  --barra-borde: #3b4a58;
+  --barra-hover: #26323e;
+  --barra-acento: #7fc7c0;
+  --fondo-dialogo: rgba(23, 33, 43, 0.55);
+  --translucido-claro: rgba(255, 255, 255, 0.15);
+
+  /* Sombras (enteras, para que su color quede aquí). */
+  --sombra-dialogo: 0 10px 40px rgba(23, 33, 43, 0.35);
+  --sombra-barra: 0 2px 6px rgba(23, 33, 43, 0.25);
+  --sombra-flotante: 0 2px 8px rgba(23, 33, 43, 0.12);
+  --sombra-elegida: 0 1px 4px rgba(23, 33, 43, 0.18);
+
+  /* Paleta de la pantalla pública del televisor. */
+  --tv-fondo: #0f1a22;
+  --tv-tarjeta: #17262f;
+  --tv-texto: #ffffff;
+  --tv-suave: #dce3e8;
+  --tv-naranja: #f2b680;
+  --tv-verde: #7fc7c0;
+  --tv-ouro: #ffd23f;
+  --tv-prata: #c3d0dc;
+  --tv-bronce: #e0803e;
+  --tv-apagado: #6b7a85;
+  --tv-fondo-podio: #243a48;
+
+  /* Colores del código QR (el lector necesita blanco y negro puros). */
+  --qr-claro: #ffffff;
+  --qr-oscuro: #000000;
+
+  /* Escala de letra. */
+  --letra-pequena: 13px;
+  --letra-base: 15px;
+  --letra-media: 18px;
+  --letra-titulo: 22px;
+  --letra-pantalla: 28px;
+  --letra-destacada: 36px;
+  --letra-texto: var(--letra-base);
+  --letra-boton-movil: var(--letra-media);
+
+  /* Cifras grandes (código de entrada y PIN temporal). */
+  --cifra-codigo: 40px;
+  --cifra-pin: 48px;
+
+  /* Logotipo. */
+  --marca-pequena: 24px;
+  --marca-media: 40px;
+  --marca-grande: 200px;
+
+  /* Letra del televisor. */
+  --tv-letra-22: 22px;
+  --tv-letra-24: 24px;
+  --tv-letra-28: 28px;
+  --tv-letra-36: 36px;
+  --tv-letra-40: 40px;
+  --tv-letra-48: 48px;
+  --tv-letra-56: 56px;
+  --tv-letra-64: 64px;
+  --tv-letra-160: 160px;
+
+  /* Radios. */
+  --radio-pequeno: 8px;
+  --radio-medio: 10px;
+  --radio-grande: 14px;
+  --radio-pildora: 999px;
+  --radio-circulo: 50%;
+
+  /* Espaciado (múltiplos de 4) y, solo para el televisor, sus márgenes. */
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-6: 24px;
+  --esp-8: 32px;
+  --tv-esp-inferior: 44px;
+  --tv-esp-lateral: 64px;
+
+  /* Altos de lo pulsable. */
+  --alto-compacto: 30px;
+  --alto-tactil: 44px;
+  --alto-tactil-grande: 48px;
+  --alto-barra: 56px;
+  --alto-campo: 42px;
+  --alto-campo-compacto: 36px;
+  --alto-mini: 34px;
+  --alto-enlace: 32px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: 'Barlow', 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--letra-texto);
+}
+
+/* ---- Campo ---- */
+
+label {
+  font-size: var(--letra-pequena);
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+input,
+select {
+  height: var(--alto-campo);
+  border: 1.5px solid var(--borde-campo);
+  border-radius: var(--radio-pequeno);
+  padding: 0 var(--esp-3);
+  font-family: inherit;
+  font-size: var(--letra-base);
+  color: var(--texto);
+  background: var(--superficie);
+}
+
+input:disabled,
+select:disabled {
+  background: var(--campo-desactivado);
+  color: var(--texto-suave);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.campo .ayuda {
+  font-size: var(--letra-pequena);
+  color: var(--texto-suave);
+}
+
+.campo .error-campo {
+  margin: 0;
+  font-size: var(--letra-pequena);
+  color: var(--error);
+}
+
+@media (max-width: 599px) {
+  input,
+  select {
+    font-size: var(--letra-media);
+  }
+}
+
+/* ---- Botón ---- */
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-height: var(--alto-tactil);
+  height: auto;
+  padding: 0 var(--esp-6);
+  border: 0;
+  border-radius: var(--radio-medio);
+  background: var(--principal);
+  color: var(--superficie);
+  font-size: var(--letra-base);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+a.boton {
+  cursor: pointer;
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--principal-oscuro);
+}
+
+.boton.secundario {
+  background: var(--superficie);
+  color: var(--principal);
+  border: 1.5px solid var(--principal);
+}
+
+.boton.secundario:hover:not(:disabled) {
+  background: var(--principal-claro);
+}
+
+/* Peligro con relleno: "Eliminar" del diálogo. */
+.boton.peligro {
+  background: var(--error);
+}
+
+.boton.peligro:hover:not(:disabled) {
+  background: var(--error-oscuro);
+}
+
+/* Peligro con contorno: "Quitar" de monitores, "Borrar" resultado. */
+.boton.secundario.peligro {
+  background: var(--superficie);
+  color: var(--error);
+  border-color: var(--error);
+}
+
+.boton.secundario.peligro:hover:not(:disabled) {
+  background: var(--error-fondo);
+}
+
+/* Botón alternable (p. ej. "Non intentada"): marcado con aria-pressed="true". */
+.boton[aria-pressed='true'] {
+  background: var(--principal);
+  color: var(--superficie);
+}
+
+.boton[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--principal-oscuro);
+}
+
+.boton.grande {
+  min-height: var(--alto-tactil-grande);
+  padding: var(--esp-2) var(--esp-4);
+  white-space: normal;
+}
+
+.boton.ancho {
+  width: 100%;
+}
+
+.boton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ---- Tarjeta ---- */
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-4) var(--esp-6);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+}
+
+/* ---- Tabla ---- */
+
+.tabla {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  overflow: hidden;
+}
+
+table.tabla-datos {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+table.tabla-datos th {
+  padding: var(--esp-2) var(--esp-3);
+  text-align: left;
+  font-size: var(--letra-pequena);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  border-bottom: 1px solid var(--borde);
+}
+
+table.tabla-datos td {
+  padding: var(--esp-2) var(--esp-3);
+  height: 40px; /* medida */
+  border-bottom: 1px solid var(--borde);
+  color: var(--texto);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+table.tabla-datos tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+table.tabla-datos tr.pulsable {
+  cursor: pointer;
+}
+
+table.tabla-datos tr.pulsable:hover {
+  background: var(--principal-claro);
+}
+
+/* ---- Avisos ---- */
+
+:is(.aviso-info, .aviso-atencion, .aviso-error, .aviso-exito) {
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid;
+  border-radius: var(--radio-medio);
+  font-weight: 600;
+}
+
+.aviso-info {
+  background: var(--principal-claro);
+  color: var(--principal);
+  border-color: var(--principal);
+}
+
+.aviso-atencion {
+  background: var(--atencion-fondo);
+  color: var(--atencion);
+  border-color: var(--atencion-borde);
+}
+
+.aviso-error {
+  background: var(--error-fondo);
+  color: var(--error);
+  border-color: var(--error);
+}
+
+.aviso-exito {
+  background: var(--hecho-fondo);
+  color: var(--hecho);
+  border-color: var(--hecho);
+}
+
+/* ---- Diálogo ---- */
+
+dialog.dialogo {
+  border: 0;
+  border-radius: var(--radio-grande);
+  padding: var(--esp-6);
+  box-shadow: var(--sombra-dialogo);
+  max-width: calc(100vw - 32px);
+  max-height: 90vh;
+  overflow: auto;
+}
+
+dialog.dialogo::backdrop {
+  background: var(--fondo-dialogo);
+}
+
+.dialogo .botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--esp-3);
+  flex-wrap: wrap;
+}
+
+/* ---- Logotipo ---- */
+
+.marca {
+  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+  font-weight: 700;
+}
+
+/* ---- Área del participante (móvil, spec 002 / RF26) ----
+   Una columna, ancho máximo ~480 px y elementos táctiles de al menos 44 px (aquí 48).
+   Lo usan el participante, el monitor y la clasificación pública. */
+.area-participante {
+  --letra-texto: var(--letra-media);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--letra-texto);
+}
+
+.area-participante .contenido {
+  flex: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--esp-4);
+}
+
+.area-participante .pie {
+  padding: var(--esp-4);
+  text-align: center;
+  font-size: var(--marca-pequena);
+  color: var(--principal);
+}
+
+.area-participante .pie span {
+  color: var(--acento);
+}
+
+.area-participante input:not([type='radio']),
+.area-participante select {
+  width: 100%;
+  min-height: var(--alto-tactil-grande);
+  font-size: var(--letra-media);
+}
+
+.area-participante .boton {
+  width: 100%;
+  min-height: var(--alto-tactil-grande);
+  font-size: var(--letra-boton-movil);
+}
+
+/* ---- Etiquetas de puntos ----
+   "+10 pts", "Sen facer", "18 pts" (spec 008). Las comparten el móvil y la vista "Resultados" del
+   organizador (spec 009); la "etiqueta" de la barra lateral del marco queda fuera. */
+:is(.area-participante, .vista-resultados) .etiqueta {
+  display: inline-block;
+  padding: var(--esp-1) var(--esp-3);
+  border-radius: var(--radio-pildora);
+  font-size: var(--letra-base);
+  white-space: nowrap;
+}
+
+:is(.area-participante, .vista-resultados) .etiqueta.hecha {
+  background: var(--hecho-fondo);
+  color: var(--hecho);
+}
+
+:is(.area-participante, .vista-resultados) .etiqueta.pendente {
+  background: var(--gris-boton);
+  color: var(--texto);
+}
+
+:is(.area-participante, .vista-resultados) .etiqueta.total {
+  background: var(--principal);
+  color: var(--superficie);
+  font-weight: 700;
+}
+
+/* Etiqueta de categoría y etiqueta grande de la ficha del equipo de "Resultados". */
+:is(.area-participante, .vista-resultados) .etiqueta.categoria {
+  background: var(--principal-claro);
+  color: var(--principal);
+  font-weight: 600;
+}
+
+:is(.area-participante, .vista-resultados) .etiqueta.grande {
+  font-size: var(--letra-media);
+  padding: var(--esp-1) var(--esp-4);
+}
+
+/* ---- Vista "Resultados" del organizador (spec 009; densidad y tamaños de escritorio) ---- */
+
+/* Solo para lectores de pantalla (p. ej. el título de la columna de "Ver ficha"). */
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px; /* medida */
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.vista-resultados {
+  display: block;
+  font-size: var(--letra-base);
+}
+
+.vista-resultados .suave {
+  color: var(--texto-suave);
+}
+
+/* "Empate": texto pequeño y gris a la derecha, justo antes de los puntos. */
+.vista-resultados .empate {
+  margin-right: var(--esp-2);
+  color: var(--texto-suave);
+  font-size: var(--letra-pequena);
+  font-weight: 600;
+}
+
+/* Foco con teclado en todo lo pulsable. */
+.vista-resultados :is(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--principal);
+  outline-offset: 2px;
+}
+
+.vista-resultados app-clasificacion h2 {
+  margin: 0;
+  font-size: var(--letra-titulo);
+}
+
+.vista-resultados .barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+}
+
+/* Selector de categoría: botones unidos en grupo, el elegido en el color principal. */
+.vista-resultados .selector {
+  display: inline-flex;
+}
+
+.vista-resultados .selector button {
+  height: var(--alto-mini);
+  padding: 0 var(--esp-4);
+  font-size: var(--letra-base);
+  border: 1.5px solid var(--principal);
+  background: var(--superficie);
+  color: var(--principal);
+  border-radius: 0;
+  margin-left: -1.5px;
+  cursor: pointer;
+}
+
+.vista-resultados .selector button:first-child {
+  margin-left: 0;
+  border-radius: var(--radio-pequeno) 0 0 var(--radio-pequeno);
+}
+
+.vista-resultados .selector button:last-child {
+  border-radius: 0 var(--radio-pequeno) var(--radio-pequeno) 0;
+}
+
+.vista-resultados .selector button:only-child {
+  border-radius: var(--radio-pequeno);
+}
+
+.vista-resultados .selector button:hover:not([aria-pressed='true']) {
+  background: var(--principal-claro);
+}
+
+.vista-resultados .selector button[aria-pressed='true'] {
+  background: var(--principal);
+  color: var(--superficie);
+}
+
+.vista-resultados .buscador {
+  height: var(--alto-campo-compacto);
+  width: 300px;
+  max-width: 100%;
+  margin-left: auto;
+  padding: 0 var(--esp-3);
+  font-size: var(--letra-base);
+}
+
+@media (max-width: 599px) {
+  .vista-resultados .buscador {
+    font-size: var(--letra-media);
+  }
+}
+
+.vista-resultados .tabla:focus {
+  outline: none;
+}
+
+.vista-resultados .tabla .mensaje {
+  margin: 0;
+  padding: var(--esp-4) var(--esp-6);
+}
+
+/* Anchos de las columnas de la clasificación (el aspecto de la tabla es table.tabla-datos). */
+.vista-resultados table.clasificacion .pos {
+  width: 120px;
+  white-space: nowrap;
+}
+
+.vista-resultados table.clasificacion .puntos {
+  width: 110px;
+  white-space: nowrap;
+}
+
+.vista-resultados table.clasificacion .accion {
+  width: 110px;
+  text-align: right;
+}
+
+.vista-resultados table.clasificacion td.nombre {
+  font-weight: 700;
+}
+
+.vista-resultados .ver-ficha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: var(--alto-enlace);
+  padding: 0 var(--esp-2);
+  font-size: var(--letra-base);
+  font-weight: 700;
+  color: var(--principal);
+  text-decoration: none;
+}
+
+.vista-resultados .ver-ficha:hover {
+  text-decoration: underline;
+}
+
+/* ---- Clasificación del participante y barra inferior (spec 010) ---- */
+
+/* La fila del propio equipo: naranja de la 008. */
+.fila-propia {
+  background: var(--acento-claro);
+  border: 2px solid var(--acento);
+}
+
+/* Con la barra fija abajo, el contenido y el logotipo del pie quedan encima de ella. */
+.area-participante:has(app-barra-inferior) {
+  padding-bottom: calc(var(--alto-barra) + var(--esp-2) + env(safe-area-inset-bottom));
+}

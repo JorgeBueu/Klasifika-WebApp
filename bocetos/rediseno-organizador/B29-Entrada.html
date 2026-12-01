@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasifika · Entrada do participante (boceto B29)</title>
+<!-- Boceto B29: os pasos do participante despois do código (/entrar e /c/:codigo), co estilo do B24 (muro, logo e tarxeta).
+     1) O equipo do código e as opcións; 2) Unirme ao equipo; 3) Xa estou no equipo; 4) PIN novo. Datos ficticios.
+     Proba: ?unirse, ?xaestou, ?pinnovo; ?sesion, o equipo cando neste móbil xa hai sesión (Continuar como…). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#2a2a2e;font-family:Barlow,sans-serif;color:#17212b}
+/* Combinación elixida: grafito deportivo (fondo grafito, franxa Sky Blue e franxa lima), coma no B17. */
+.marco{--base:#2a2a2e;--faceta1:#2d2d32;--faceta2:#262629;--xunta:rgba(0,0,0,.3);--tnut:rgba(0,0,0,.5);--franxa1:#2d8ebc;--franxa2:#b5d334;--rugosidade:.35;position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:40px 16px}
+.muro{position:fixed;inset:0;z-index:0;overflow:hidden}
+.muro svg{position:absolute;top:0;left:0;width:2560px;height:1440px;display:block}
+.rugosidade{position:absolute;inset:0;pointer-events:none;background:url(textura-muro.webp) repeat;background-size:128px 128px;opacity:var(--rugosidade)}
+.contido{position:relative;z-index:1;width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:24px}
+/* Logo: Barlow Condensed coma na barra lateral, "fika" en lima. */
+.marca{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:52px;line-height:1;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.marca span{color:#b5d334}
+/* Tarxeta branca coma os paneis dos bocetos (esquinas de 10 px e a mesma sombra). */
+.tarxeta{width:100%;box-sizing:border-box;background:#fff;border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.35);padding:24px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;line-height:1.1}
+.explicacion{margin:-6px 0 0;color:#5f6b78;line-height:1.4}
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo label{font-size:14px;font-weight:600;color:#2d3742}
+/* Campos de 48 px e letra de 16 px: en iPhone, con menos de 16 px a páxina fai zoom ao escribir. */
+.campo input{font:inherit;font-size:16px;min-height:48px;box-sizing:border-box;width:100%;padding:0 12px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.campo input:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.campo input[aria-invalid="true"]{border-color:#b42318}
+/* Contrasinal co ollo dentro, á dereita (coma a × das categorías no B18). */
+.con-ollo{position:relative}
+.con-ollo input{padding-right:52px}
+.ollo{position:absolute;top:4px;right:4px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:#5f6b78;cursor:pointer}
+.ollo:hover{background:#f4f6f7;color:#17212b}
+.ollo:focus-visible{outline:2px solid #2679a0;outline-offset:1px}
+/* Código: grande, en maiúsculas e coas letras separadas para lelo e copialo ben. */
+.campo input.codigo{min-height:56px;font-size:24px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-align:center;font-variant-numeric:tabular-nums}
+.campo input.codigo::placeholder{font-size:16px;font-weight:400;letter-spacing:0;text-transform:none;color:#6b7785}
+.erro{display:none;margin:0;padding:10px 12px;border-radius:8px;background:#fdecea;color:#b42318;font-size:15px;line-height:1.4}
+.erro.visible{display:block}
+/* Botón principal azul (coma "Crear competición"), a todo o ancho. O lima queda para os cambios de estado. */
+.boton-principal{font:inherit;font-weight:500;font-size:17px;min-height:48px;width:100%;border:0;border-radius:8px;background:#2679a0;color:#fff;cursor:pointer}
+.boton-principal:hover{background:#226a8d}
+.boton-principal:disabled{background:#4b5a66;color:#c4ccd4;cursor:default}
+/* Ligazón á outra porta: dentro da tarxeta, baixo unha liña, en azul. Fóra quedaba sobre as franxas e non se lía. */
+.pe-tarxeta{margin:4px -24px -8px;padding:14px 24px 0;border-top:1px solid #eef1f4;text-align:center}
+.outra-porta{font:inherit;font-size:15px;font-weight:500;color:#2679a0;background:none;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.outra-porta:hover{background:#f4f6f7;color:#1f5f80}
+.outra-porta:focus-visible{outline:2px solid #2679a0;outline-offset:1px}
+.pantalla[hidden]{display:none}
+.pantalla{display:contents}
+/* Móbil: o muro enteiro, pero coas franxas movidas para que pasen xusto por onde acaba a tarxeta. */
+@media (max-width:600px){
+  .marco{justify-content:flex-start;padding:56px 16px 32px}
+  /* As franxas baixan ata onde acaba a tarxeta (o JS calcula a altura): o logo queda sobre grafito liso. */
+  .muro{position:absolute}
+  .muro svg{top:var(--franxas-top,-100px);left:-140px}
+  .marca{font-size:44px}
+  .contido{gap:32px}
+  .tarxeta{padding:20px}
+  .pe-tarxeta{margin:4px -20px -4px;padding:14px 20px 0}
+}
+/* ---- B29: pasos despois do código ---- */
+/* Cabeceira da tarxeta: frecha de volver (gris, dentro da tarxeta) e o título. */
+.cab-tarxeta{display:flex;align-items:center;gap:10px}
+.volver-t{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:#f4f6f7;color:#2d3742;cursor:pointer}
+.volver-t:hover{background:#e3e8ec}
+.volver-t:focus-visible{outline:2px solid #2679a0;outline-offset:1px}
+.etiq{margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#5f6b78}
+/* Equipo: competición en maiúsculas pequenas enriba do nome do equipo (grande), coma os resumos do móbil. */
+.equipo-nome{margin:2px 0 0;font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:700;line-height:1.05}
+.stats{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #eef1f4;border-bottom:1px solid #eef1f4}
+.stat{display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat.dereita{align-items:flex-end;text-align:right}
+.valor-t{font-size:17px;font-weight:600}
+.integrantes{margin:0;color:#2d3742;line-height:1.4}
+.integrantes .suave{color:#5f6b78}
+/* "Neste móbil estás como…": recadro azul moi claro. */
+.sesion{margin:0;padding:10px 12px;border-radius:8px;background:#e3f0f6;color:#1f5f80;font-size:15px}
+.sesion[hidden]{display:none}
+.opcions{display:flex;flex-direction:column;gap:10px}
+.boton-secundario{font:inherit;font-weight:500;font-size:17px;min-height:48px;width:100%;border-radius:8px;border:1px solid #c4ccd4;background:#fff;color:#17212b;cursor:pointer}
+.boton-secundario:hover{background:#f4f6f7}
+.boton-secundario:focus-visible{outline:2px solid #2679a0;outline-offset:2px}
+.boton-secundario[hidden],.boton-principal[hidden]{display:none}
+.campo select{font:inherit;font-size:16px;min-height:48px;box-sizing:border-box;width:100%;padding:0 12px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.campo select:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+/* PIN: 4 cifras, grande e centrado (coma o código), co teclado numérico. */
+.campo input.pin{min-height:56px;font-size:28px;letter-spacing:.6em;text-align:center;padding-left:.6em}
+.par-pin{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.erro-pin{margin:-6px 0 0;font-size:14px;color:#b42318}
+.erro-pin[hidden]{display:none}
+/* "Lembra este PIN": a nota importante, nun recadro lima claro (o lima é a cor que chama a atención). */
+.lembra{margin:0;padding:10px 12px;border-radius:8px;background:#f1f7d9;color:#3d4a12;font-size:15px;line-height:1.4;border-left:4px solid #b5d334}
+.privacidade{margin:0;font-size:13px;line-height:1.45;color:#5f6b78}
+/* "Quen es?": cada persoa nunha fila grande para tocar, co círculo do radio á esquerda. */
+.persoas{display:flex;flex-direction:column;gap:8px}
+.persoa-op{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border:1px solid #c4ccd4;border-radius:8px;cursor:pointer;font-size:17px}
+.persoa-op:hover{background:#f4f6f7}
+.persoa-op input{width:20px;height:20px;accent-color:#2679a0;margin:0}
+.persoa-op:has(input:checked){border:2px solid #2679a0;background:#e3f0f6;padding:0 13px}
+.persoa-op:has(input:focus-visible){outline:2px solid #2679a0;outline-offset:2px}
+/* Axuda do PIN: debaixo do título dos dous campos, en gris. */
+.bloque-pin{display:flex;flex-direction:column;gap:8px}
+.bloque-pin .titulo-pin{margin:0;font-size:14px;font-weight:600;color:#2d3742}
+.bloque-pin .axuda-pin{margin:-4px 0 4px;font-size:14px;line-height:1.4;color:#5f6b78}
+/* Casilla de termos: fila grande para tocar, coa ligazón dentro. */
+.acepto{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 0 0;border-top:1px solid #eef1f4;cursor:pointer;font-size:15px;line-height:1.4;color:#2d3742}
+.acepto input{flex:none;appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;border:2px solid #c4ccd4;border-radius:7px;background:#fff center/16px 16px no-repeat;cursor:pointer;transition:background-color .12s,border-color .12s}
+.acepto input:hover{border-color:#2679a0}
+.acepto input:checked{border-color:#2679a0;background-color:#2679a0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E")}
+.acepto input:focus-visible{outline:2px solid #2679a0;outline-offset:2px}
+.acepto .enlace{font-weight:600}
+.enlace{font:inherit;color:#2679a0;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.enlace:focus-visible{outline:2px solid #2679a0;outline-offset:2px;border-radius:2px}
+/* Folla dos termos (a mesma folla que sobe desde abaixo do B27), con scroll se o texto é longo. */
+.veo{position:fixed;inset:0;z-index:10;background:rgba(10,12,14,.55);display:flex;align-items:flex-end;justify-content:center}
+.veo[hidden]{display:none}
+.folla{width:100%;max-width:600px;max-height:85vh;overflow:auto;box-sizing:border-box;background:#fff;border-radius:16px 16px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.folla::before{content:"";align-self:center;width:40px;height:4px;border-radius:2px;background:#c4ccd4;margin-bottom:4px}
+.folla h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700}
+.folla h3{margin:4px 0 0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#5f6b78}
+.folla p{margin:0;color:#2d3742;line-height:1.5}
+@media (min-width:700px){.veo{align-items:center}.folla{max-width:480px;border-radius:12px;padding-bottom:20px}.folla::before{display:none}}
+</style>
+</head>
+<body>
+<div class="marco">
+  <div class="muro" aria-hidden="true">
+    <svg width="2560" height="1440" viewBox="0 0 2560 1440">
+      <defs>
+        <pattern id="tnuts" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.9" fill="var(--tnut)"/><circle cx="30" cy="30" r="1.9" fill="var(--tnut)"/></pattern>
+      </defs>
+      <rect width="2560" height="1440" fill="var(--base)"/>
+      <polygon points="0,0 2560,0 2560,230 0,330" fill="var(--faceta1)"/>
+      <polygon points="0,930 2560,1010 2560,1440 0,1440" fill="var(--faceta2)"/>
+      <polyline points="-100,650 380,790 820,700 1200,850 1640,690 2100,510 2700,390" fill="none" stroke="var(--franxa2)" stroke-width="90" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <polyline points="-100,560 380,700 820,610 1200,760 1640,600 2700,880" fill="none" stroke="var(--franxa1)" stroke-width="120" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <path d="M0 330L2560 230M0 930L2560 1010M640 0V1440M1280 0V1440M1920 0V1440" stroke="var(--xunta)" stroke-width="2" fill="none"/>
+      <rect width="2560" height="1440" fill="url(#tnuts)"/>
+    </svg>
+    <div class="rugosidade"></div>
+  </div>
+  <main class="contido">
+    <p class="marca" aria-label="Klasifika">Klasi<span>fika</span></p>
+
+    <!-- 1. O equipo do código: competición, equipo, categoría, quen entrou e as opcións. -->
+    <div class="pantalla" id="p-equipo">
+      <section class="tarxeta" aria-labelledby="t-equipo">
+        <div>
+          <p class="etiq">San Granito 2027 · Bonobo</p>
+          <h1 class="equipo-nome" id="t-equipo">Top ou Nada</h1>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="etiq">Categoría</span><span class="valor-t">Absoluta</span></div>
+          <div class="stat dereita"><span class="etiq">Prazas</span><span class="valor-t">Queda 1</span></div>
+        </div>
+        <p class="integrantes"><span class="suave">Xa entrou:</span> Alba Bouzas</p>
+        <p class="sesion" id="sesion" hidden>Neste móbil estás como Alba Bouzas</p>
+        <div class="opcions">
+          <button type="button" class="boton-principal" id="op-continuar" hidden>Continuar como Alba Bouzas</button>
+          <button type="button" class="boton-principal" data-ir="unirse" id="op-unirse">Unirme ao equipo</button>
+          <button type="button" class="boton-secundario" data-ir="xaestou" id="op-xaestou">Xa estou no equipo</button>
+        </div>
+        <p class="pe-tarxeta"><button type="button" class="outra-porta" id="outro-codigo">Escribir outro código</button></p>
+      </section>
+    </div>
+
+    <!-- 2. Unirse ao equipo: nome, talla e PIN (dúas veces). -->
+    <div class="pantalla" id="p-unirse" hidden>
+      <form class="tarxeta" novalidate>
+        <div class="cab-tarxeta">
+          <button type="button" class="volver-t" data-ir="equipo" aria-label="Volver" title="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+          <div><p class="etiq">Top ou Nada</p><h1>Unirme ao equipo</h1></div>
+        </div>
+        <div class="campo"><label for="nome">O teu nome</label><input id="nome" type="text" autocomplete="off" placeholder="Por exemplo, Marta"></div>
+        <div class="campo"><label for="talla">Talla de camiseta (opcional)</label>
+          <select id="talla"><option>Sen talla</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+        <!-- PIN: deixar claro que non cho dá ninguén, que o inventas ti (unha proba real: "e este PIN que é? de onde o saco?"). -->
+        <div class="bloque-pin">
+          <p class="titulo-pin">PIN</p>
+          <p class="axuda-pin" id="axuda-pin">Escolle 4 números que recordes, terás que introducilos se cambias de dispositivo.</p>
+          <div class="par-pin">
+            <div class="campo"><label for="pin-a">O teu PIN</label><input id="pin-a" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="axuda-pin"></div>
+            <div class="campo"><label for="pin-b">Repíteo</label><input id="pin-b" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
+          </div>
+        </div>
+        <p class="erro-pin" id="erro-pin" role="alert" hidden>Os dous PIN non coinciden.</p>
+        <!-- Os textos de privacidade e da clasificación pública van nos termos; aquí só a casilla. -->
+        <label class="acepto"><input type="checkbox" id="acepto"><span>Lin e acepto os <button type="button" class="enlace" id="ver-termos">termos e condicións</button></span></label>
+        <button type="submit" class="boton-principal" id="entrar-unirse" disabled>Entrar</button>
+      </form>
+    </div>
+
+    <!-- 3. Xa estou: quen es e o teu PIN. -->
+    <div class="pantalla" id="p-xaestou" hidden>
+      <form class="tarxeta" novalidate>
+        <div class="cab-tarxeta">
+          <button type="button" class="volver-t" data-ir="equipo" aria-label="Volver" title="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+          <div><p class="etiq">Top ou Nada</p><h1>Quen es?</h1></div>
+        </div>
+        <div class="persoas" role="radiogroup" aria-label="Quen es?">
+          <label class="persoa-op"><input type="radio" name="persoa" value="alba">Alba Bouzas</label>
+          <label class="persoa-op"><input type="radio" name="persoa" value="bieito">Bieito Souto</label>
+        </div>
+        <div class="campo"><label for="pin">Introduce o teu PIN</label><input id="pin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
+        <button type="submit" class="boton-principal" id="entrar-xa" disabled>Entrar</button>
+      </form>
+    </div>
+
+    <!-- 4. PIN novo (cando a organización deu un PIN temporal). -->
+    <div class="pantalla" id="p-pinnovo" hidden>
+      <form class="tarxeta" novalidate>
+        <h1>Elixe un PIN novo</h1>
+        <p class="explicacion">O PIN temporal xa non vale despois de entrar. Elixe un PIN de 4 cifras que só saibas ti.</p>
+        <div class="par-pin">
+          <div class="campo"><label for="pin-n">PIN novo</label><input id="pin-n" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
+          <div class="campo"><label for="pin-r">Repite o PIN</label><input id="pin-r" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
+        </div>
+        <p class="lembra">Lembra este PIN: necesitaralo se cambias de móbil.</p>
+        <button type="submit" class="boton-principal">Gardar o PIN e entrar</button>
+      </form>
+    </div>
+  </main>
+</div>
+
+<!-- Termos e condicións: os textos de hoxe (privacidade e clasificación pública), para quen os queira ler. -->
+<div class="veo" id="veo" hidden>
+  <div class="folla" role="dialog" aria-modal="true" aria-labelledby="termos-titulo">
+    <h2 id="termos-titulo">Termos e condicións</h2>
+    <h3>Os teus datos</h3>
+    <p>Bonobo trata o teu nome e a túa talla para xestionar a inscrición e os resultados da competición. Eliminaranse 15 días despois de que remate a competición.</p>
+    <h3>A clasificación é pública</h3>
+    <p>O nome do teu equipo e os seus puntos aparecerán na clasificación. Poderana ver o resto de participantes e o público: proxectarase nunha pantalla no rocódromo e tamén se poderá consultar cunha ligazón.</p>
+    <button type="button" class="boton-principal" id="pechar-termos">Entendido</button>
+  </div>
+</div>
+<script>
+  const params = new URLSearchParams(location.search);
+  function mostrar(cal) {
+    ['equipo', 'unirse', 'xaestou', 'pinnovo'].forEach((x) => { document.getElementById('p-' + x).hidden = x !== cal; });
+    window.scrollTo(0, 0);
+    colocarFranxas();
+  }
+  document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => mostrar(b.dataset.ir)));
+  document.querySelectorAll('form').forEach((f) => f.addEventListener('submit', (e) => e.preventDefault()));
+
+  // PIN dobre: avisa en canto as dúas cifras de 4 non coinciden.
+  function pinDobre(a, b, erro) {
+    const comprobar = () => {
+      const mal = a.value.length === 4 && b.value.length === 4 && a.value !== b.value;
+      if (erro) erro.hidden = !mal;
+      b.setAttribute('aria-invalid', String(mal));
+      colocarFranxas();
+    };
+    [a, b].forEach((x) => x.addEventListener('input', () => { x.value = x.value.replace(/\D/g, '').slice(0, 4); comprobar(); }));
+  }
+  pinDobre(document.getElementById('pin-a'), document.getElementById('pin-b'), document.getElementById('erro-pin'));
+  pinDobre(document.getElementById('pin-n'), document.getElementById('pin-r'), null);
+  // "Entrar" en Unirme só coa casilla dos termos marcada.
+  document.getElementById('acepto').addEventListener('change', (e) => { document.getElementById('entrar-unirse').disabled = !e.target.checked; });
+  // Termos: a ligazón abre a folla (sen marcar a casilla por si soa); pechar con "Entendido", tocando fóra ou con Esc.
+  const veo = document.getElementById('veo');
+  const pecharTermos = () => { veo.hidden = true; document.onkeydown = null; document.getElementById('ver-termos').focus(); };
+  document.getElementById('ver-termos').addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();   // que tocar a ligazón non marque a casilla
+    veo.hidden = false; document.getElementById('pechar-termos').focus();
+    document.onkeydown = (k) => { if (k.key === 'Escape') pecharTermos(); };
+  });
+  document.getElementById('pechar-termos').addEventListener('click', pecharTermos);
+  veo.addEventListener('click', (e) => { if (e.target === veo) pecharTermos(); });
+  // "Entrar" en "Xa estou" só cando hai alguén escollido (coma hoxe).
+  document.querySelectorAll('input[name="persoa"]').forEach((r) => r.addEventListener('change', () => { document.getElementById('entrar-xa').disabled = false; }));
+
+  // Móbil: as franxas pasan por onde acaba a tarxeta (coma no B24).
+  function colocarFranxas() {
+    const p = [...document.querySelectorAll('.pantalla')].find((x) => !x.hidden);
+    if (!p) return;
+    const abaixo = p.querySelector('.tarxeta').getBoundingClientRect().bottom + window.scrollY;
+    document.querySelector('.marco').style.setProperty('--franxas-top', Math.round(abaixo + 40 - 665) + 'px');
+  }
+  window.addEventListener('resize', colocarFranxas);
+
+  // ?sesion: neste móbil xa hai sesión de alguén do equipo -> "Continuar como…" primeiro.
+  if (params.has('sesion')) {
+    document.getElementById('sesion').hidden = false;
+    document.getElementById('op-continuar').hidden = false;
+    document.getElementById('op-unirse').className = 'boton-secundario';
+  }
+  mostrar(params.has('unirse') ? 'unirse' : params.has('xaestou') ? 'xaestou' : params.has('pinnovo') ? 'pinnovo' : 'equipo');
+</script>
+</body>
+</html>

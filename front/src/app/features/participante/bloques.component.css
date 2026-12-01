@@ -1,0 +1,41 @@
+.sen-conexion {
+  margin: 0 0 var(--esp-3);
+  color: var(--texto-suave);
+  font-size: var(--letra-pequena);
+}
+
+p {
+  margin: 0;
+}
+
+.aviso-atencion {
+  margin-bottom: var(--esp-4);
+}
+
+.axuda {
+  margin-bottom: var(--esp-4);
+  color: var(--texto-suave);
+  font-size: var(--letra-pequena);
+}
+
+.bloque {
+  margin-bottom: var(--esp-4);
+  gap: var(--esp-2);
+}
+
+.cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.intentos {
+  color: var(--texto-suave);
+  font-size: var(--letra-pequena);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+}

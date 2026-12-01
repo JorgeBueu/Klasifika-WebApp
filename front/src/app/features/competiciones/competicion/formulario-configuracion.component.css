@@ -1,0 +1,80 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+  color: var(--principal);
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-3);
+}
+
+/* Error de un dato que va suelto bajo su campo (los de dentro de .campo ya los da styles.css). */
+.error-campo {
+  margin: 0;
+  font-size: var(--letra-pequena);
+  font-weight: 600;
+  color: var(--error);
+}
+
+.subtitulo {
+  margin: var(--esp-2) 0 0;
+  font-size: var(--letra-pequena);
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.niveles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--esp-2);
+}
+
+.nivel {
+  border-radius: var(--radio-pequeno);
+  padding: var(--esp-2) var(--esp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.nivel.bloque {
+  background: var(--principal-claro);
+}
+
+.nivel.bloque label {
+  color: var(--principal);
+}
+
+.nivel.via {
+  background: var(--atencion-fondo);
+}
+
+.nivel.via label {
+  color: var(--atencion);
+}
+
+.nivel input {
+  width: 100%;
+  height: var(--alto-campo-compacto);
+  font-size: var(--letra-base);
+  font-weight: 700;
+}
+
+@media (max-width: 599px) {
+  .nivel input {
+    font-size: var(--letra-media);
+  }
+}
+
+.axuda {
+  margin: var(--esp-1) 0 0;
+  font-size: var(--letra-pequena);
+  color: var(--texto-apagado);
+  font-weight: 400;
+}

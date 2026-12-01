@@ -1,0 +1,87 @@
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+  color: var(--principal);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  background: var(--principal-claro);
+  color: var(--principal);
+  border-radius: var(--radio-pildora);
+  padding: var(--esp-2) var(--esp-1) var(--esp-1) var(--esp-4);
+  font-weight: 700;
+}
+
+.icono {
+  border: 0;
+  background: transparent;
+  color: var(--principal);
+  font-size: var(--letra-base);
+  line-height: 1;
+  padding: var(--esp-1) var(--esp-1) 0;
+  border-radius: var(--radio-circulo);
+}
+
+.icono:hover:not(:disabled) {
+  background: var(--superficie);
+}
+
+.icono:disabled,
+.engadir:disabled,
+.mini:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.edicion,
+.nueva {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.edicion input,
+.nueva input {
+  height: var(--alto-campo-compacto);
+  width: 170px;
+  font-size: var(--letra-base);
+}
+
+.engadir {
+  border: 1.5px dashed var(--borde-campo);
+  background: var(--superficie);
+  color: var(--texto-suave);
+  border-radius: var(--radio-pildora);
+  padding: var(--esp-1) var(--esp-4);
+  min-height: var(--alto-mini);
+  font-size: var(--letra-base);
+  font-weight: 600;
+}
+
+.mini {
+  height: var(--alto-mini);
+  border: 1.5px solid var(--principal);
+  background: var(--superficie);
+  color: var(--principal);
+  border-radius: var(--radio-medio);
+  padding: 0 var(--esp-3);
+  font-size: var(--letra-base);
+  font-weight: 700;
+}
+
+@media (max-width: 599px) {
+  .edicion input,
+  .nueva input {
+    font-size: var(--letra-media);
+  }
+}

@@ -1,0 +1,31 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--letra-media);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-1) var(--esp-3);
+}
+
+.estado {
+  color: var(--texto-suave);
+  font-size: var(--letra-base);
+  font-weight: 400;
+}
+
+/* Los botones del registro miden 18 px en todos los usos, también en "Resultados" (spec 013, D13). */
+:host .boton {
+  font-size: var(--letra-boton-movil);
+}
+
+/* "Non intentada" y "Borrar resultado" mantienen su alto de 44 px (D13). */
+.integrante .boton {
+  min-height: var(--alto-tactil);
+  align-self: flex-start;
+}

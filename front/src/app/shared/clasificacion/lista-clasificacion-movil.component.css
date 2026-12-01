@@ -1,0 +1,36 @@
+p {
+  margin: 0;
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--esp-3);
+}
+
+.fila {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--esp-2) var(--esp-3);
+  padding: var(--esp-4) var(--esp-4) var(--esp-3);
+}
+
+.posicion {
+  min-width: 2.2em;
+  font-weight: 700;
+  font-size: var(--letra-media);
+}
+
+.nombre {
+  flex: 1 1 8em;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.propia {
+  font-weight: 700;
+}

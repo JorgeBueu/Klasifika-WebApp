@@ -1,0 +1,87 @@
+/* Dos columnas en pantallas anchas; en un móvil estrecho (menos de 320 px por columna) se apilan solas (RF14). */
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: var(--esp-6);
+  align-items: start;
+}
+
+.columna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--letra-titulo);
+  color: var(--principal);
+}
+
+.campos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--esp-3);
+}
+
+/* El color y el tamaño del error los da .campo .error-campo (styles.css). */
+.error-campo {
+  font-weight: 600;
+  max-width: 260px;
+}
+
+.campos .boton {
+  align-self: flex-end;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.monitor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-3) var(--esp-4) var(--esp-2);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-medio);
+}
+
+.nombre {
+  flex: 1 1 200px;
+  font-weight: 700;
+}
+
+.suave {
+  color: var(--texto-suave);
+  font-weight: 400;
+}
+
+.contrasena {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-3);
+}
+
+table {
+  border-collapse: collapse;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-medio);
+}
+
+td {
+  padding: var(--esp-2) var(--esp-4);
+  border-bottom: 1px solid var(--borde);
+}

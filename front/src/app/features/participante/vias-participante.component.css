@@ -1,0 +1,28 @@
+.sen-conexion {
+  margin: 0 0 var(--esp-3);
+  color: var(--texto-suave);
+  font-size: var(--letra-pequena);
+}
+
+.via {
+  margin-bottom: var(--esp-4);
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+}
+
+.resultado {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.nivel-via {
+  color: var(--texto-suave);
+  font-size: var(--letra-base);
+}

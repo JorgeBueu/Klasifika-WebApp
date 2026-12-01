@@ -1,0 +1,75 @@
+.marco {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+}
+
+.barra {
+  flex: 1 1 220px;
+  max-width: 100%;
+  background: var(--barra);
+  color: var(--superficie);
+  padding: var(--esp-8) var(--esp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.logo {
+  font-size: var(--marca-pequena);
+  margin-bottom: var(--esp-4);
+}
+
+.logo span {
+  color: var(--barra-acento);
+}
+
+.etiqueta {
+  font-size: var(--letra-pequena);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--barra-texto-suave);
+}
+
+.usuario {
+  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+  font-size: var(--letra-titulo);
+  font-weight: 700;
+  margin-bottom: var(--esp-4);
+}
+
+.enlace {
+  padding: var(--esp-3) var(--esp-3) var(--esp-2);
+  border-radius: var(--radio-pequeno);
+  color: var(--barra-texto);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.enlace.activo {
+  background: var(--principal);
+  color: var(--superficie);
+  font-weight: 700;
+}
+
+.pechar {
+  margin-top: auto;
+  padding: var(--esp-3) var(--esp-3) var(--esp-2);
+  border-radius: var(--radio-pequeno);
+  border: 1.5px solid var(--barra-borde);
+  background: transparent;
+  color: var(--barra-texto);
+  font-size: var(--letra-base);
+  font-weight: 600;
+}
+
+.pechar:hover {
+  background: var(--barra-hover);
+}
+
+.contenido {
+  flex: 999 1 560px;
+  min-width: 0;
+  padding: var(--esp-8);
+}

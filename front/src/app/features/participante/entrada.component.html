@@ -1,0 +1,115 @@
+<!-- Errores y salida para volver: se proyectan dentro de cada formulario, encima de "Entrar". -->
+<ng-template #erroresTpl>
+  <app-mensajes-error [codigos]="errores()" [reintentarDesde]="reintento()" [individual]="individual()" />
+  @if (errores().includes('PARTICIPANTE_NO_ENCONTRADO')) {
+    <p class="ayuda">{{ (individual() ? 'entrada.individual.recargar.axuda' : 'entrada.recargar.axuda') | t }}</p>
+    <button type="button" class="boton secundario" (click)="recargar()">
+      {{ (individual() ? 'entrada.individual.recargar' : 'entrada.recargar') | t }}
+    </button>
+  }
+  @if (errores().length > 0 && sesion.tieneSesion()) {
+    <button type="button" class="boton secundario" (click)="irABenvida()">
+      {{ 'entrada.volver_benvida' | t }}
+    </button>
+  }
+</ng-template>
+
+<section class="entrada">
+  @if (aviso(); as a) {
+    <p class="aviso-error" role="status">{{ a | t }}</p>
+  }
+
+  @switch (paso()) {
+    @case ('codigo') {
+      <form class="tarjeta form-codigo" (submit)="alEnviarCodigo($event)">
+        <h1>{{ 'entrada.titulo' | t }}</h1>
+        <p class="explicacion">{{ 'entrada.explicacion' | t }}</p>
+        <label for="codigo">{{ 'entrada.codigo' | t }}</label>
+        <input
+          id="codigo"
+          type="text"
+          autocapitalize="characters"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          [placeholder]="'entrada.codigo.exemplo' | t"
+          [value]="texto()"
+          (input)="texto.set(valor($event))"
+        />
+        <ng-container [ngTemplateOutlet]="erroresTpl" />
+        <button type="submit" class="boton" [disabled]="enviando()">
+          {{ (enviando() ? 'entrada.buscando' : 'entrada.buscar') | t }}
+        </button>
+      </form>
+      <a class="acceso-organizacion" routerLink="/acceso">{{ 'entrada.acceso_organizacion' | t }}</a>
+    }
+
+    @case ('equipo') {
+      @if (info(); as i) {
+        <div class="tarjeta equipo-info">
+          <p class="superior">{{ i.competicionNombre }} · {{ i.organizacionNombre }}</p>
+          <h1 class="marca">{{ i.equipoNombre }}</h1>
+          <p class="categoria">{{ 'entrada.categoria' | t: { categoria: i.categoriaNombre } }}</p>
+          @if (!individual()) {
+            <p class="integrantes">{{ resumen() }}</p>
+          }
+        </div>
+
+        @if (sesion.sesion(); as s) {
+          <p class="estas-como">{{ textoEstasComo(s, i) }}</p>
+        }
+
+        <div class="acciones">
+          @if (sinEntradaPosible()) {
+            <p class="ayuda sen-entrada">{{ 'sesion.rematada' | t }}</p>
+          }
+          @for (o of opciones(); track o) {
+            <button type="button" class="boton" [class.secundario]="o !== opciones()[0]" (click)="elegir(o)">
+              {{ textoOpcion(o) }}
+            </button>
+          }
+          <button type="button" class="enlace" (click)="outroCodigo()">{{ 'entrada.outro_codigo' | t }}</button>
+        </div>
+      }
+    }
+
+    @case ('unirse') {
+      @if (info(); as i) {
+        <app-unirse
+          [organizacion]="i.organizacionNombre"
+          [individual]="individual()"
+          [enviando]="enviando()"
+          (enviar)="alUnirse($event)"
+          (volver)="volver()"
+        >
+          <ng-container [ngTemplateOutlet]="erroresTpl" />
+        </app-unirse>
+      }
+    }
+
+    @case ('xaEstou') {
+      <app-xa-estou
+        [integrantes]="candidatos()"
+        [individual]="individual()"
+        [enviando]="enviando()"
+        (enviar)="alEntrarXaEstou($event)"
+        (volver)="volver()"
+      >
+        <ng-container [ngTemplateOutlet]="erroresTpl" />
+      </app-xa-estou>
+    }
+
+    @case ('pinNovo') {
+      <app-pin-novo [enviando]="enviando()" (enviar)="alElegirPinNovo($event)">
+        <ng-container [ngTemplateOutlet]="erroresTpl" />
+      </app-pin-novo>
+    }
+  }
+</section>
+
+<app-dialogo-confirmacion
+  [abierto]="confirmacion() !== null"
+  [mensaje]="mensajeConfirmacion()"
+  (confirmado)="confirmar()"
+  (cancelado)="cancelarConfirmacion()"
+/>

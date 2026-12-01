@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasifika · San Granito 2027 · Resultados (boceto B23)</title>
+<!-- Boceto B23: Resultados de San Granito 2027 ("En curso") co funcionamento da app actual: clasificación, ficha do equipo
+     e edición dunha proba, cada nivel coa súa dirección. Estilo do B18 e primeira vista do B22. Datos ficticios xerados.
+     Proba: #equipo=Top%20ou%20Nada abre a ficha; engade &proba=B3 ou &proba=V2 para editar. Atrás do navegador funciona.
+     ?finalizada: competición FINALIZADA coa clasificación sen publicar; ?finalizada&publicada: xa publicada. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#2a2a2e;font-family:Barlow,sans-serif;color:#17212b}
+.marco{position:relative;min-height:100vh;display:flex}
+/* Combinación elixida: grafito deportivo (fondo grafito, franxa Sky Blue e franxa lima). */
+.marco{--base:#2a2a2e;--faceta1:#2d2d32;--faceta2:#262629;--xunta:rgba(0,0,0,.3);--tnut:rgba(0,0,0,.5);--franxa1:#2d8ebc;--franxa2:#b5d334;--titulo:#fff;--subtitulo:#dce3e8;--sombra-titulo:0 2px 10px rgba(0,0,0,.45);--rugosidade:.35;--boton-fondo:#fff;--boton-texto:#17212b;--sombra-taboa:0 14px 32px rgba(0,0,0,.35)}
+.muro{position:fixed;inset:0;z-index:0;overflow:hidden}
+/* Lenzo de tamaño fixo: paneis, franxas e T-nuts miden o mesmo en calquera pantalla. */
+.muro svg{position:absolute;top:0;left:0;width:2560px;height:1440px;display:block}
+/* Rugosidade: baldosa calculada unha vez (generar_textura.py); o navegador só a repite. */
+.rugosidade{position:absolute;inset:0;pointer-events:none;background:url(textura-muro.webp) repeat;background-size:128px 128px;opacity:var(--rugosidade)}
+.media{--rugosidade:.7 !important}
+.marcada{--rugosidade:1 !important}
+aside{position:sticky;top:0;z-index:1;flex:0 0 216px;box-sizing:border-box;height:100vh;align-self:flex-start;background:rgba(19,23,21,.94);color:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:4px;box-shadow:6px 0 24px rgba(0,0,0,.35)}
+.marca{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px}
+/* "fika" do logo en lima, o mesmo da franxa. */
+.marca span{color:#b5d334}
+.cab-barra{display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 12px}
+.org{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;color:#dce3e8;padding:4px 12px 20px}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:#dce3e8;text-decoration:none;font-weight:600;white-space:nowrap;font:inherit;font-weight:600;background:transparent;border:0;cursor:pointer;width:100%;box-sizing:border-box}
+.nav:hover{background:rgba(255,255,255,.08)}
+/* Enlace activo: branco con texto escuro, coma o botón "Nova competición". */
+.nav.on{background:#fff;color:#17212b}
+.ib{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:8px;color:#b8c3cc;cursor:pointer}
+.ib:hover{background:rgba(255,255,255,.08);color:#fff}
+.pe{margin-top:auto;border-top:1px solid #3b4a58;padding-top:12px}
+/* Barra pregada: 64 px, só iconas (o nome vai no title). */
+.pregada aside{flex-basis:64px}
+.pregada .texto,.pregada .org,.pregada .marca-longa{display:none}
+.marca-curta{display:none}
+.pregada .marca-curta{display:block}
+.pregada .cab-barra{flex-direction:column;padding:0;gap:4px}
+.pregada .nav{justify-content:center;padding:0;width:40px;margin:0 auto}
+.pregada .xirar{transform:rotate(180deg)}
+main{position:relative;z-index:1;flex:1 1 auto;min-width:0;box-sizing:border-box;padding:32px 40px 48px;display:flex;flex-direction:column;gap:36px}
+.cabeceira{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+/* Título da páxina: mesma letra que as seccións e o logo (Barlow Condensed), máis grande para marcar a xerarquía. */
+h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:700;color:var(--titulo);text-shadow:var(--sombra-titulo)}
+.boton-claro{font:inherit;font-weight:700;background:var(--boton-fondo);color:var(--boton-texto);border:0;border-radius:8px;padding:0 20px;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.seccion{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;color:var(--titulo);font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;text-shadow:var(--sombra-titulo)}
+.seccion span{font-family:Barlow,sans-serif;font-size:16px;font-weight:600;color:var(--subtitulo)}
+.taboa{background:#fff;border:1px solid #dfe4ea;border-radius:10px;overflow:hidden;box-shadow:var(--sombra-taboa)}
+.fila{display:grid;align-items:center;gap:16px;padding:0 20px;min-height:60px;border-top:1px solid #dfe4ea;text-decoration:none;color:#17212b}
+a.fila:hover{background:#f4f6f7}
+.fila.cab{min-height:40px;font-size:13px;font-weight:600;color:#5f6b78;border-top:0}
+/* As dúas táboas usan as mesmas columnas para que queden aliñadas. */
+.activa,.final{grid-template-columns:minmax(0,2.6fr) minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr) 24px}
+.final .dobre{grid-column:span 2}
+/* Primeira columna sen negra (coma o resto das celas). */
+.nome{font-weight:400}
+.suave{color:#5f6b78}
+.data{font-variant-numeric:tabular-nums}
+.baleiro{display:none;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 20px}
+.sen-activas .baleiro{display:flex}
+.sen-activas .con-activas{display:none}
+/* Formulario "Nova competición" despregable baixo a cabeceira (en vez de diálogo). Panel branco coma as táboas.
+   Desprégase animando grid-template-rows (0fr -> 1fr): barato, sen medir alturas con JS. */
+.despregable{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.despregable.aberto{grid-template-rows:1fr}
+.despregable>div{overflow:hidden}
+.nova-seccion{padding-top:28px}
+.bloque-nova{background:#fff;border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.35);padding:20px 20px 18px;display:flex;flex-direction:column;gap:14px;color:#17212b}
+.fila-form{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo.nome-campo{flex:2 1 280px}
+.campo.data-campo{flex:1 1 180px}
+.campo label{font-size:14px;line-height:18px;font-weight:600;color:#2d3742}
+.campo input{font:inherit;font-size:16px;min-height:44px;box-sizing:border-box;padding:0 12px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.campo input:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.campo input[aria-invalid="true"]{border-color:#b42318}
+.erro{display:none;margin:0;font-size:14px;color:#b42318}
+.erro.visible{display:block}
+/* Os botóns van na mesma liña que os campos, aliñados coas caixas (non coas etiquetas). */
+.botons{display:flex;gap:10px;padding-top:24px;margin-left:auto}
+/* "Cancelar": texto gris (#5f6b78, o mesmo das cifras suaves da táboa; 5,4:1) para que pese menos que "Crear". Ao pasar o rato escurece. */
+.boton-secundario{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #c4ccd4;background:#fff;color:#5f6b78;cursor:pointer}
+.boton-secundario:hover{background:#f4f6f7;color:#17212b}
+/* "Crear competición": Sky Blue escurecido un 15 % (#2679a0, 4,9:1 co branco), o mesmo azul que o contorno dos campos activos. */
+.boton-principal{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:8px;border:0;background:#2679a0;color:#fff;cursor:pointer;white-space:nowrap}
+.boton-principal:hover{background:#226a8d}
+/* Co bloque aberto o botón escóndese (visibility: segue ocupando o seu sitio e a cabeceira non salta). */
+.boton-claro[aria-expanded="true"]{visibility:hidden}
+/* Botóns sen negra (peso medio, 500) e sen sombra: ningún botón "flota" por riba das táboas. */
+.boton-claro,.boton-principal,.boton-secundario,.boton,.boton-perigo,.menu [role="menuitem"]{font-weight:500}
+.boton-claro{box-shadow:none}
+/* Botóns da cabeceira (Gardar, cambio de estado, Novo equipo…): peso normal, 400. Con 500 seguían parecendo en negra. */
+.cabeceira .boton-claro,.cabeceira .boton-principal{font-weight:400}
+/* ---- Interior da competición (B18) ---- */
+/* "Competicións" é o pai: sen fondo, pero co texto branco para indicar que estás dentro. */
+.nav.pai{color:#fff}
+.subnav{display:flex;flex-direction:column;gap:2px;margin:2px 0 10px 10px;padding-left:8px;border-left:1px solid #3b4a58}
+.subnav .comp{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;color:#fff;padding:6px 12px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subnav .nav{min-height:40px;font-weight:500;padding:0 10px;gap:10px}
+.subnav .nav.on{font-weight:600}
+.pregada .subnav{margin:4px 0 8px;padding:6px 0 0;border-left:0;border-top:1px solid #3b4a58}
+.pregada .subnav .comp{display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;color:#dce3e8;font-size:16px;font-variant-numeric:tabular-nums}
+.estado-actual{font-weight:700;color:#fff}
+.panel{background:#fff;border-radius:10px;box-shadow:var(--sombra-taboa);padding:20px;color:#17212b}
+.grella{display:grid;gap:16px 20px;align-items:start}
+.tres{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+.catro{grid-template-columns:repeat(4,minmax(0,1fr))}
+.campo select{font:inherit;font-size:16px;min-height:44px;box-sizing:border-box;padding:0 12px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.campo select:disabled{background:#f4f6f7;color:#5f6b78}
+.campo select:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.axuda{margin:0;font-size:13px;line-height:1.4;color:#5f6b78}
+/* "Empezar competición" (e "Abrir inscricións", "Finalizar"): a acción importante, en lima co texto escuro (9,6:1). */
+.boton-lima{background:#b5d334;color:#17212b}
+.boton-lima:hover{background:#a7c230}
+.numero-probas input{max-width:120px}
+.subtitulo-niveis{margin:6px 0 0;font-size:14px;font-weight:600;color:#2d3742}
+.niveis{display:flex;flex-direction:column}
+.niveis .nivel:first-child{border-top:0}
+.botons-niveis{display:flex;gap:10px;flex-wrap:wrap}
+.boton-secundario.pequeno{min-height:40px;padding:0 14px;font-size:15px}
+.boton-secundario:disabled{opacity:.45;cursor:not-allowed}
+.exemplo{margin:0;padding:10px 12px;border-radius:8px;background:#f4f6f7;color:#2d3742;font-size:14px}
+.nivel{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid #eef1f4}
+.pts-campo{display:flex;align-items:center;gap:8px;color:#5f6b78;font-size:14px}
+.pts-campo input{font:inherit;font-size:16px;width:84px;min-height:40px;box-sizing:border-box;padding:0 10px;text-align:right;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;font-variant-numeric:tabular-nums}
+.pts-campo input:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.ib-claro{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:8px;color:#5f6b78;cursor:pointer}
+.ib-claro:hover{background:#f4f6f7;color:#17212b}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Vermello só para o que borra: texto e borde vermellos, sen recheo (o diálogo de confirmación leva o botón cheo). */
+.boton-perigo{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #b42318;background:#fff;color:#b42318;cursor:pointer}
+.boton-perigo:hover{background:#fdecea}
+@media (max-width:1100px){
+  .tres{grid-template-columns:1fr 1fr}
+  .tres .campo:first-child{grid-column:1/-1}
+  .catro{grid-template-columns:1fr 1fr}
+}
+/* Separación única: 36 px entre seccións (gap de main) e 10 px entre título e panel (.seccion). */
+.tarxeta{display:flex;flex-direction:column;gap:14px}
+.tarxeta .botons-niveis{margin-top:auto;padding-top:4px}
+/* Accións da cabeceira. */
+.accions-cabeceira{display:flex;align-items:center;gap:10px}
+.boton-principal:disabled{background:#4b5a66;color:#c4ccd4;cursor:not-allowed}
+.menu-mais{position:relative}
+.boton-mais{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.boton-mais:hover,.boton-mais[aria-expanded="true"]{background:rgba(255,255,255,.22)}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:3;min-width:230px;padding:6px;border-radius:10px;background:#fff;box-shadow:0 14px 32px rgba(0,0,0,.4)}
+.menu[hidden]{display:none}
+.menu [role="menuitem"]{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;font:inherit;font-weight:400;color:#17212b;text-align:left;cursor:pointer}
+/* Opcións dos menús: sen negra e iluminadas ao pasar o rato ou co teclado. */
+.menu [role="menuitem"]:hover,.menu [role="menuitem"]:focus-visible{background:#eef1f4;outline:none}
+/* "Eliminar…" ilumínase en vermello claro (a regra gris de arriba gañaba por ser máis específica). */
+.menu [role="menuitem"].menu-perigo:hover,.menu [role="menuitem"].menu-perigo:focus-visible{background:#fdecea}
+.menu-perigo{color:#b42318}
+.menu-perigo:hover,.menu-perigo:focus{background:#fdecea;outline:none}
+.cat-campo{position:relative}
+.cat-campo input{width:100%;font:inherit;font-size:16px;min-height:44px;box-sizing:border-box;padding:0 44px 0 12px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.cat-campo input:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.quitar-cat{position:absolute;top:2px;right:2px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:#5f6b78;cursor:pointer}
+.quitar-cat:hover{background:#fdecea;color:#b42318}
+/* Catro tarxetas en dúas filas; dentro de cada fila, todas da mesma altura (botóns e exemplo pegados abaixo). */
+.fila-seccions{display:grid;gap:20px;align-items:stretch}
+.datos-cats{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.metades{grid-template-columns:1fr 1fr}
+.fila-seccions>section{display:flex;flex-direction:column;min-width:0}
+.fila-seccions>section>.panel{flex:1 1 auto}
+.dous{grid-template-columns:1fr 1fr}
+.dous .enteiro{grid-column:1/-1}
+/* Categorías: lista vertical, un campo debaixo doutro, coa × dentro á dereita. */
+.cats-lista{display:flex;flex-direction:column;gap:10px}
+.seccion .gardado{margin-left:10px;font-family:Barlow,sans-serif;font-size:15px;font-weight:600;color:#b5d334;text-shadow:none}
+@media (max-width:1100px){.datos-cats,.metades{grid-template-columns:1fr;gap:36px}}
+/* Aviso sen categorías: gris, coma o recadro do exemplo de Bloques e Vías, para que non chame a atención. */
+.aviso-baleiro{margin:0;padding:10px 12px;border-radius:8px;background:#f4f6f7;color:#2d3742;font-size:14px;line-height:1.4}
+.aviso-baleiro[hidden]{display:none}
+/* ---- Formato de táboa en Datos básicos (coma Activas e Finalizadas) ---- */
+.taboa-tarxeta{display:flex;flex-direction:column;flex:1 1 auto}
+.fila-seccions>section>.taboa{flex:1 1 auto}
+.un-col{grid-template-columns:minmax(0,1fr)}
+.arriba-taboa{padding:20px 20px 18px}
+.fila.cab.con-liña{border-top:1px solid #dfe4ea}
+.puntos-col{grid-template-columns:minmax(0,1fr) 124px}
+/* Pé sen liña: a última fila mide coma as demais e o espazo libre ata os botóns queda en branco. */
+.pe-taboa{margin-top:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+/* A última fila de cada táboa cérrase coa súa liña, igual que as demais; despois, sen máis liñas. */
+.taboa-tarxeta [role="group"] > .fila:last-child,.taboa-tarxeta [role="list"] > .fila:last-child{border-bottom:1px solid #dfe4ea}
+/* Táboa de puntos dentro da tarxeta de Bloques/Vías: mesmo formato que as táboas, sen sombra (vai dentro dun panel). */
+.taboa-interior{box-shadow:none}
+.pe-tarxeta{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding-top:6px}
+/* ---- Resultados (B23): tres niveles coma na app actual, cada un coa súa dirección ---- */
+.seccion .directo{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-family:Barlow,sans-serif;font-size:14px;font-weight:500;color:#fff}
+.punto-directo{width:8px;height:8px;border-radius:50%;background:#b5d334;box-shadow:0 0 0 3px rgba(181,211,52,.25)}
+.ferramentas{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+/* Categorías: un só control segmentado (un borde para todo o grupo), máis baixo ca un botón normal. */
+.categorias{display:inline-flex;border:1px solid #c4ccd4;border-radius:8px;overflow:hidden}
+.cat-boton{font:inherit;font-size:15px;font-weight:500;min-height:36px;padding:0 14px;border:0;border-left:1px solid #c4ccd4;border-radius:0;background:#fff;color:#5f6b78;cursor:pointer}
+.cat-boton:first-child{border-left:0}
+.cat-boton:hover{background:#f4f6f7;color:#17212b}
+.cat-boton[aria-pressed="true"]{background:#2679a0;color:#fff}
+.cat-boton:focus-visible{outline:2px solid #2679a0;outline-offset:-2px}
+/* Buscador de ancho fixo, á dereita, coa lupa dentro. */
+.busca-campo{position:relative;flex:0 1 260px}
+.busca-campo svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#5f6b78;pointer-events:none}
+.ferramentas .busca{width:100%;font:inherit;font-size:15px;min-height:36px;box-sizing:border-box;padding:0 10px 0 34px;border:1px solid #c4ccd4;border-radius:8px}
+.ferramentas .busca:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+@media (max-width:700px){.busca-campo{flex-basis:100%}}
+/* Botón "Volver" á esquerda do título: frecha con trazo (non o « da barra), no cadrado translúcido do botón ⋯. */
+.titulo-volver{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.titulo-volver .seccion{margin:0}
+/* Os títulos reciben o foco ao cambiar de nivel (para o lector de pantalla), sen recadro. */
+.seccion:focus{outline:none}
+.volver{flex:0 0 auto;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.volver:hover{background:rgba(255,255,255,.22)}
+.volver:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.tarxeta{gap:16px}
+/* Nivel 1. Clasificación: a mesma táboa do B22, pero cada persoa é texto (nome e, debaixo, os seus puntos en gris)
+   e a fila enteira leva á ficha do equipo, coa frecha ao final, coma nas Activas do B17. */
+.fila.clas{grid-template-columns:minmax(52px,.35fr) minmax(140px,1fr) minmax(200px,1.25fr) minmax(200px,1.25fr) minmax(100px,.7fr) 24px;column-gap:28px}
+.fila.cab.clas{font-size:13px;font-weight:600;color:#5f6b78}
+.persoa-txt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.persoa-txt .nome-p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.talla{font-size:14px;color:#5f6b78;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pts-col{text-align:right;font-variant-numeric:tabular-nums}
+.pos{font-variant-numeric:tabular-nums}
+a.fila.pulsable{text-decoration:none;color:#17212b;cursor:pointer}
+a.fila.pulsable:hover{background:#f4f6f7}
+a.fila.pulsable:focus-visible{outline:2px solid #2679a0;outline-offset:-2px}
+.frecha{display:flex;justify-content:flex-end}
+.sen-resultados{margin:0;padding:20px;color:#5f6b78}
+.sen-resultados[hidden]{display:none}
+/* Nivel 2. Ficha do equipo: táboa das persoas e, debaixo, Bloques e Vías lado a lado. */
+/* Resumo do equipo: tres datos coma marcador (etiqueta pequena enriba, valor grande en Barlow Condensed, a letra
+   dos títulos, pero a 22 px, menor co título de sección de 24), separados por liñas finas. Os puntos totais, á dereita, aliñados coa columna Total. */
+.resumo-equipo{display:flex;align-items:stretch;margin:0;padding:16px 20px}
+.re-dato{display:flex;flex-direction:column;gap:2px;padding:0 28px;border-left:1px solid #dfe4ea}
+.re-dato:first-child{padding-left:0;border-left:0}
+.re-dato.total{margin-left:auto;padding-right:0;text-align:right}
+.re-etiq{font-size:13px;font-weight:600;color:#5f6b78}
+.re-valor{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:#17212b}
+.re-valor small{font-family:Barlow,sans-serif;font-size:15px;font-weight:500;color:#5f6b78;margin-left:4px}
+.fila.persoas-ficha{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 110px;column-gap:28px}
+/* Sen liñas verticais: separa o espazo. Dentro de cada persoa, o nivel e os seus puntos van xuntos (6 px) e o espazo
+   libre queda despois do par, así que entre os puntos dunha persoa e o nivel da seguinte hai moito máis aire (100 px ou máis). */
+.fila.proba{grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) 24px;column-gap:0;min-height:52px}
+.fila.proba>.cela-p{display:flex;align-items:center;min-width:0;padding:0 16px 0 20px}
+.fila.proba>.frecha{padding-left:8px}
+.fila.cab.proba{min-height:40px}
+.cab-nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Resultado e contador: dúas subcolumnas fixas (nivel á esquerda, puntos á dereita), iguais en todas as filas,
+   así os niveis e os puntos quedan aliñados en vertical e lense coma unha columna. */
+.res{display:grid;grid-template-columns:var(--ancho-nivel,3em) 3em;column-gap:6px;align-items:baseline;font-variant-numeric:tabular-nums;white-space:nowrap}
+.res>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.res .pts{font-size:14px;color:#5f6b78;text-align:right}
+.res.conta{grid-template-columns:4em 4.5em}
+.vias-t{--ancho-nivel:6.6em}
+/* Gris claro de "sen resultado": #6b7785 (4,6:1 sobre branco). O #9aa5b1 de antes daba 2,5:1 e non chegaba ao 4,5:1 de WCAG AA. */
+.sen-res{color:#6b7785}
+/* Bloques e Vías acaban á altura da máis longa (a outra estírase) e a última fila péchase coa súa liña. */
+#taboa-bloques>.fila:last-child,#taboa-vias>.fila:last-child{border-bottom:1px solid #dfe4ea}
+.proba-n{font-variant-numeric:tabular-nums;font-weight:500}
+.fila.proba.cambiada{background:#e3f0f6;transition:background .6s}
+/* Nivel 3. Edición dunha proba: franxa co equipo (coma na ficha) e as frechas á proba anterior e seguinte;
+   debaixo, unha tarxeta por persoa, lado a lado na mesma orde ca na ficha (unha debaixo doutra en pantallas estreitas). */
+.ed-franxa{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ed-franxa .resumo-equipo{padding:0}
+.ed-nav{margin-left:auto;display:flex;gap:8px}
+.ed-nav .boton-secundario{min-height:40px;padding:0 14px;color:#17212b;font-variant-numeric:tabular-nums}
+.ed-nav .boton-secundario:disabled{opacity:.4;cursor:default}
+.ed-persoas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.ed-persoas{grid-template-columns:1fr}}
+.ed-persoa{display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid #dfe4ea;border-radius:10px;transition:background .6s}
+.ed-cab-p{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:40px}
+.ed-proba{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:#17212b}
+.ed-cab-p{align-items:center}
+.ed-nome{margin:0 auto 0 0;font-size:17px;font-weight:600;line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Puntos da persoa nesta proba: texto gris coma os puntos das táboas (sen etiqueta de cor); sen resultado, gris máis claro coma o "—" da ficha. */
+.ed-pts{font-size:15px;color:#5f6b78;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ed-pts.sen{color:#6b7785}
+.ed-pregunta{margin:0;font-size:14px;color:#5f6b78}
+/* Borrar: papeleira pequena na esquina; vermella só ao pasar o rato. Segue pedindo confirmación. */
+.borrar{width:40px;height:40px;flex:0 0 auto;color:#6b7785}
+.borrar:hover,.borrar:focus-visible{background:#fdecea;color:#b42318}
+.niveis-ed{display:flex;gap:8px;flex-wrap:wrap}
+/* Mesmo funcionamento ca no participante (1 · 2 · 3+, sen puntos), pero co aspecto dos botóns dos bocetos:
+   brancos, borde gris, esquinas de 8 px, letra de 16 px sen negra; o marcado, recheo azul (coma as categorías). */
+.nivel-ed{flex:1 1 0;min-width:0;min-height:44px;padding:0 8px;font:inherit;font-size:16px;font-weight:500;border:1px solid #c4ccd4;border-radius:8px;background:#fff;color:#17212b;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nivel-ed:hover{background:#f4f6f7}
+.nivel-ed[aria-pressed="true"]{background:#2679a0;border-color:#2679a0;color:#fff}
+.nivel-ed:focus-visible{outline:2px solid #2679a0;outline-offset:1px}
+.ed-persoa .boton-secundario[aria-pressed="true"]{background:#2679a0;border-color:#2679a0;color:#fff}
+.non-int{align-self:flex-start}
+.ed-pe{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;padding-top:16px;border-top:1px solid #eef1f4}
+.nivel-ed[data-sen-gardar],.ed-persoa .boton-secundario[data-sen-gardar]{background:#e3f0f6;border:2px solid #2679a0;color:#17212b}
+.seccion .gardado{display:inline-flex;align-items:center}
+.nivel-vista[hidden]{display:none}
+@media (max-width:1420px){.fila.clas{grid-template-columns:48px minmax(120px,1fr) minmax(0,1fr) minmax(0,1fr) 100px 24px;column-gap:20px}}
+.fila-seccions[hidden]{display:none}
+/* FINALIZADA: aviso de clasificación sen publicar, no gris dos recadros de axuda (.aviso-baleiro), coa ligazón a Público á dereita. */
+.aviso-publicar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;padding:10px 12px;border-radius:8px;background:#f4f6f7;color:#2d3742;font-size:15px}
+.aviso-publicar[hidden]{display:none}
+.aviso-publicar .boton-secundario{min-height:40px;padding:0 14px;color:#17212b;text-decoration:none;display:inline-flex;align-items:center}
+.taboa>.aviso-publicar{margin:16px 20px 0}
+/* Ficha en FINALIZADA: as probas non se poden pulsar (sen frecha nin cambio ao pasar o rato). */
+div.fila.proba{cursor:default}
+</style>
+</head>
+<body>
+<div class="marco" id="marco">
+
+  <div class="muro" aria-hidden="true">
+    <svg width="2560" height="1440" viewBox="0 0 2560 1440">
+      <defs>
+        <pattern id="tnuts" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.9" fill="var(--tnut)"/><circle cx="30" cy="30" r="1.9" fill="var(--tnut)"/></pattern>
+      </defs>
+      <rect width="2560" height="1440" fill="var(--base)"/>
+      <!-- Facetas suaves: cambios de inclinación con luz desde arriba (máis claro arriba, algo máis escuro abaixo) -->
+      <polygon points="0,0 2560,0 2560,230 0,330" fill="var(--faceta1)"/>
+      <polygon points="0,930 2560,1010 2560,1440 0,1440" fill="var(--faceta2)"/>
+      <!-- Franxas de cor -->
+      <polyline points="-100,650 380,790 820,700 1200,850 1640,690 2100,510 2700,390" fill="none" stroke="var(--franxa2)" stroke-width="90" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <polyline points="-100,560 380,700 820,610 1200,760 1640,600 2700,880" fill="none" stroke="var(--franxa1)" stroke-width="120" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <!-- Xuntas dos paneis: cada liña vai de bordo a bordo, así que todas se cortan entre si e ningunha queda solta -->
+      <path d="M0 330L2560 230M0 930L2560 1010M640 0V1440M1280 0V1440M1920 0V1440" stroke="var(--xunta)" stroke-width="2" fill="none"/>
+      <rect width="2560" height="1440" fill="url(#tnuts)"/>
+    </svg>
+    <div class="rugosidade"></div>
+  </div>
+
+  <aside>
+    <div class="cab-barra">
+      <div class="marca marca-longa">Klasi<span>fika</span></div>
+      <div class="marca marca-curta">K<span>f</span></div>
+      <button type="button" class="ib" id="pregar" aria-label="Contraer a barra"><svg class="xirar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+    </div>
+    <div class="org">Bonobo</div>
+    <a href="#" class="nav pai" title="Competicións"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="texto">Competicións</span></a>
+    <!-- Navegación da competición aberta: os apartados do estado actual (apartadosDe en apartados.ts). -->
+    <nav class="subnav" aria-label="San Granito 2027">
+      <div class="comp" title="San Granito 2027">San Granito 2027</div>
+      <a href="#" class="nav" title="Datos básicos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="texto">Datos básicos</span></a>
+      <a href="#" class="nav" title="Vías e monitores"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span class="texto">Vías e monitores</span></a>
+      <a href="#" class="nav" title="Parellas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="texto">Parellas</span></a>
+      <a href="#" class="nav on" aria-current="page" title="Resultados"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="texto">Resultados</span></a>
+      <a href="#" class="nav" title="Público"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="texto">Público</span></a>
+    </nav>
+    <a href="#" class="nav" title="Monitores"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="texto">Monitores</span></a>
+    <div class="pe">
+      <button type="button" class="nav" title="Pechar sesión"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="texto">Pechar sesión</span></button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Cabeceira compacta: unha liña de título e unha de datos; o cambio de estado á dereita. Substitúe a barra de estados non pulsable. -->
+    <div class="cabeceira">
+      <div>
+        <h1>San Granito 2027</h1>
+        <p class="meta"><span class="estado-actual">En curso</span><span aria-hidden="true">·</span>19/06/2027<span aria-hidden="true">·</span>Por parellas<span aria-hidden="true">·</span>24 equipos</p>
+      </div>
+      <!-- Accións da competición, xuntas: Gardar (Datos e Probas), cambio de estado e máis accións (Eliminar). -->
+      <div class="accions-cabeceira">
+        <button type="button" class="boton-claro boton-lima">Finalizar</button>
+        <div class="menu-mais">
+          <button type="button" class="boton-mais" id="boton-mais" aria-label="Máis accións" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-mais"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+          <!-- Abre o diálogo de confirmación actual (dialogo-eliminar-competicion). Nunca en EN_CURSO. -->
+          <div class="menu" id="menu-mais" role="menu" hidden>
+            <button type="button" role="menuitem" class="menu-perigo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Eliminar competición</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resultados (EN_CURSO) con tres niveis, coma na app actual (spec 009): clasificación, ficha do equipo e edición
+         dunha proba. Cada nivel ten a súa dirección (aquí #equipo=… e &proba=…), así que "Atrás" do navegador funciona.
+         Para volver, unha frecha á esquerda do título (ficha → clasificación, edición → ficha); "Resultados" na barra tamén leva á clasificación. -->
+
+    <!-- Nivel 1: clasificación -->
+    <section class="nivel-vista" id="vista-clas" aria-labelledby="t-clasificacion">
+      <h2 class="seccion" id="t-clasificacion" tabindex="-1">Clasificación <span class="directo"><span class="punto-directo" aria-hidden="true"></span>En directo</span></h2>
+      <div class="panel tarxeta">
+        <p class="aviso-publicar" hidden><span>A clasificación final aínda non está publicada</span><a href="#" class="boton-secundario ir-publico">Ir a «Público»</a></p>
+        <div class="ferramentas">
+          <div class="categorias" role="group" aria-label="Categorías" id="categorias"></div>
+          <div class="busca-campo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="busca" class="busca" placeholder="Buscar equipo ou persoa" aria-label="Buscar equipo ou persoa" autocomplete="off"></div>
+        </div>
+        <div class="taboa taboa-interior">
+          <div class="fila cab clas" aria-hidden="true"><span>Pos.</span><span id="cab-equipos">Equipos</span><span>Persoa 1</span><span>Persoa 2</span><span class="pts-col">Puntos</span><span></span></div>
+          <div id="filas-clas"></div>
+          <p class="sen-resultados" id="sen-clas" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nivel 2: ficha do equipo -->
+    <div class="nivel-vista" id="vista-ficha" hidden>
+      <section aria-labelledby="t-ficha">
+        <div class="titulo-volver">
+          <button type="button" class="volver" id="volver-ficha" aria-label="Volver á clasificación" title="Volver á clasificación"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+          <h2 class="seccion" id="t-ficha" tabindex="-1"></h2>
+        </div>
+        <div class="taboa">
+          <p class="aviso-publicar" hidden><span>A clasificación final aínda non está publicada</span><a href="#" class="boton-secundario ir-publico">Ir a «Público»</a></p>
+          <div class="resumo-equipo" id="resumo-equipo"></div>
+          <div class="fila cab con-liña persoas-ficha" aria-hidden="true"><span>Persoa</span><span>Bloques</span><span>Vías</span><span class="pts-col">Puntos da persoa</span></div>
+          <div id="filas-persoas"></div>
+        </div>
+      </section>
+      <div class="fila-seccions metades" style="margin-top:36px">
+        <section aria-labelledby="t-bloques">
+          <h2 class="seccion" id="t-bloques">Bloques</h2>
+          <div class="taboa" id="taboa-bloques"></div>
+        </section>
+        <section aria-labelledby="t-vias">
+          <h2 class="seccion" id="t-vias">Vías</h2>
+          <div class="taboa vias-t" id="taboa-vias"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Nivel 3: edición dunha proba. Bloques e vías igual: marcar e "Confirmar" (activo só con cambios); queda aquí con "✓ Gardado".
+         Se hai cambios sen gardar, as frechas, volver e "Resultados" preguntan antes de descartalos.
+         Frechas "‹ B3" / "B5 ›" para pasar á proba anterior ou seguinte sen volver á ficha. -->
+    <section class="nivel-vista" id="vista-edicion" aria-labelledby="t-edicion" hidden>
+      <div class="titulo-volver">
+        <button type="button" class="volver" id="volver-edicion" aria-label="Volver á ficha do equipo" title="Volver á ficha do equipo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+        <h2 class="seccion" id="t-edicion" tabindex="-1"></h2>
+      </div>
+      <div class="panel edicion tarxeta" id="panel-edicion"></div>
+    </section>
+
+  </main>
+</div>
+<script>
+  const DATOS = {"Iniciación": [{"nome": "Granito Vivo", "persoas": ["Paula Castro", "Roi Bouzas"], "pts": 2060, "pts_p": [1010, 1050], "feitos_b": [9, 11], "feitos_v": [5, 5], "bloques": [{"n": 1, "r": [null, ["1.º", 100]]}, {"n": 2, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 3, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 4, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 5, "r": [["1.º", 100], null]}, {"n": 6, "r": [null, ["1.º", 100]]}, {"n": 7, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 8, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 9, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 10, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 11, "r": [null, ["2.º", 80]]}, {"n": 12, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 1", 30], ["Zona 3", 100]]}, {"n": 2, "r": [["Zona 2", 60], ["Sen zona", 0]]}, {"n": 3, "r": [["Zona 2", 60], ["Sen zona", 0]]}, {"n": 4, "r": [["Zona 3", 100], ["Zona 1", 30]]}, {"n": 5, "r": [["Sen zona", 0], ["Sen zona", 0]]}, {"n": 6, "r": [null, null]}], "pos": 1, "empate": false}, {"nome": "Regleta Brava", "persoas": ["Carla Lago", "Diego Piñeiro"], "pts": 1970, "pts_p": [1010, 960], "feitos_b": [12, 11], "feitos_v": [2, 2], "bloques": [{"n": 1, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 2, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 3, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 4, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 5, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 6, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 7, "r": [null, ["3.º+", 60]]}, {"n": 8, "r": [["3.º+", 60], null]}, {"n": 9, "r": [["3.º+", 60], null]}, {"n": 10, "r": [["1.º", 100], null]}, {"n": 11, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 12, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 13, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 14, "r": [null, ["2.º", 80]]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 1", 30], ["Zona 1", 30]]}, {"n": 2, "r": [["Zona 2", 60], ["Zona 1", 30]]}, {"n": 3, "r": [null, null]}, {"n": 4, "r": [null, null]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 2, "empate": false}, {"nome": "Romeu", "persoas": ["Noa Otero", "Óscar Pazos"], "pts": 1840, "pts_p": [960, 880], "feitos_b": [11, 9], "feitos_v": [2, 2], "bloques": [{"n": 1, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 2, "r": [["2.º", 80], null]}, {"n": 3, "r": [null, null]}, {"n": 4, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 5, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 6, "r": [["1.º", 100], null]}, {"n": 7, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 8, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 9, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 10, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 11, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 12, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Sen zona", 0], ["Zona 2", 60]]}, {"n": 2, "r": [["Zona 2", 60], ["Zona 3", 100]]}, {"n": 3, "r": [null, null]}, {"n": 4, "r": [null, null]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 3, "empate": false}, {"nome": "Mosquetón Feliz", "persoas": ["Lucía Piñeiro", "Martiño Freire"], "pts": 1820, "pts_p": [950, 870], "feitos_b": [10, 8], "feitos_v": [3, 3], "bloques": [{"n": 1, "r": [["1.º", 100], null]}, {"n": 2, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 3, "r": [["2.º", 80], null]}, {"n": 4, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 5, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 6, "r": [["3.º+", 60], null]}, {"n": 7, "r": [null, ["3.º+", 60]]}, {"n": 8, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 9, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 10, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 11, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 1", 30], ["Zona 3", 100]]}, {"n": 2, "r": [["Sen zona", 0], ["Zona 1", 30]]}, {"n": 3, "r": [["Zona 3", 100], ["Zona 2", 60]]}, {"n": 4, "r": [null, null]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 4, "empate": false}, {"nome": "Os do Castro", "persoas": ["Ana Souto", "Brais Lago"], "pts": 1420, "pts_p": [540, 880], "feitos_b": [3, 6], "feitos_v": [5, 5], "bloques": [{"n": 1, "r": [null, ["2.º", 80]]}, {"n": 2, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 3, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 4, "r": [null, ["2.º", 80]]}, {"n": 5, "r": [null, ["3.º+", 60]]}, {"n": 6, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 7, "r": [null, null]}, {"n": 8, "r": [null, null]}, {"n": 9, "r": [null, null]}, {"n": 10, "r": [null, null]}, {"n": 11, "r": [null, null]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 2", 60], ["Zona 2", 60]]}, {"n": 2, "r": [["Zona 1", 30], ["Zona 3", 100]]}, {"n": 3, "r": [["Zona 3", 100], ["Zona 3", 100]]}, {"n": 4, "r": [["Zona 1", 30], ["Zona 3", 100]]}, {"n": 5, "r": [["Zona 2", 60], ["Zona 2", 60]]}, {"n": 6, "r": [null, null]}], "pos": 5, "empate": false}, {"nome": "Chapas e Cordas", "persoas": ["Iria Varela", "Xoán Castro"], "pts": 1390, "pts_p": [630, 760], "feitos_b": [6, 7], "feitos_v": [4, 4], "bloques": [{"n": 1, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 2, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 3, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 4, "r": [null, ["3.º+", 60]]}, {"n": 5, "r": [null, ["3.º+", 60]]}, {"n": 6, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 7, "r": [["3.º+", 60], null]}, {"n": 8, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 9, "r": [null, null]}, {"n": 10, "r": [null, null]}, {"n": 11, "r": [null, null]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 3", 100], ["Zona 2", 60]]}, {"n": 2, "r": [["Zona 1", 30], ["Zona 1", 30]]}, {"n": 3, "r": [["Sen zona", 0], ["Zona 1", 30]]}, {"n": 4, "r": [["Zona 2", 60], ["Zona 3", 100]]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 6, "empate": false}, {"nome": "Os Desplomados", "persoas": ["Elena Rial", "Fran Otero"], "pts": 980, "pts_p": [510, 470], "feitos_b": [5, 5], "feitos_v": [2, 2], "bloques": [{"n": 1, "r": [["2.º", 80], null]}, {"n": 2, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 3, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 4, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 5, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 6, "r": [null, ["2.º", 80]]}, {"n": 7, "r": [null, null]}, {"n": 8, "r": [null, null]}, {"n": 9, "r": [null, null]}, {"n": 10, "r": [null, null]}, {"n": 11, "r": [null, null]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 1", 30], ["Zona 1", 30]]}, {"n": 2, "r": [["Zona 3", 100], ["Zona 2", 60]]}, {"n": 3, "r": [null, null]}, {"n": 4, "r": [null, null]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 7, "empate": false}, {"nome": "Fisura", "persoas": [], "pts": 0, "pts_p": [], "feitos_b": [], "feitos_v": [], "bloques": [{"n": 1, "r": []}, {"n": 2, "r": []}, {"n": 3, "r": []}, {"n": 4, "r": []}, {"n": 5, "r": []}, {"n": 6, "r": []}, {"n": 7, "r": []}, {"n": 8, "r": []}, {"n": 9, "r": []}, {"n": 10, "r": []}, {"n": 11, "r": []}, {"n": 12, "r": []}, {"n": 13, "r": []}, {"n": 14, "r": []}, {"n": 15, "r": []}], "vias": [{"n": 1, "r": []}, {"n": 2, "r": []}, {"n": 3, "r": []}, {"n": 4, "r": []}, {"n": 5, "r": []}, {"n": 6, "r": []}], "pos": 8, "empate": false}], "Absoluta": [{"nome": "Panza de Burro", "persoas": ["Iria Varela", "Xoán Castro"], "pts": 2560, "pts_p": [1250, 1310], "feitos_b": [12, 10], "feitos_v": [6, 6], "bloques": [{"n": 1, "r": [["1.º", 100], null]}, {"n": 2, "r": [["3.º+", 60], null]}, {"n": 3, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 4, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 5, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 6, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 7, "r": [["1.º", 100], null]}, {"n": 8, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 9, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 10, "r": [null, ["1.º", 100]]}, {"n": 11, "r": [null, null]}, {"n": 12, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 13, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 14, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 1", 30], ["Zona 2", 60]]}, {"n": 2, "r": [["Zona 2", 60], ["Zona 2", 60]]}, {"n": 3, "r": [["Zona 3", 100], ["Zona 2", 60]]}, {"n": 4, "r": [["Sen zona", 0], ["Zona 3", 100]]}, {"n": 5, "r": [["Zona 2", 60], ["Zona 3", 100]]}, {"n": 6, "r": [["Zona 3", 100], ["Zona 1", 30]]}], "pos": 1, "empate": false}, {"nome": "Top ou Nada", "persoas": ["Alba Bouzas", "Bieito Souto"], "pts": 2330, "pts_p": [1190, 1140], "feitos_b": [12, 11], "feitos_v": [5, 5], "bloques": [{"n": 1, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 2, "r": [["3.º+", 60], null]}, {"n": 3, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 4, "r": [null, null]}, {"n": 5, "r": [["3.º+", 60], null]}, {"n": 6, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 7, "r": [null, ["2.º", 80]]}, {"n": 8, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 9, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 10, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 11, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 12, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 13, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 14, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 3", 100], ["Zona 3", 100]]}, {"n": 2, "r": [["Zona 1", 30], ["Zona 3", 100]]}, {"n": 3, "r": [["Zona 1", 30], ["Zona 1", 30]]}, {"n": 4, "r": [["Zona 2", 60], ["Zona 2", 60]]}, {"n": 5, "r": [["Zona 1", 30], ["Zona 1", 30]]}, {"n": 6, "r": [null, null]}], "pos": 2, "empate": false}, {"nome": "Pés de Gato", "persoas": ["Uxía Iglesias", "Vítor Pazos"], "pts": 2190, "pts_p": [940, 1250], "feitos_b": [11, 13], "feitos_v": [3, 3], "bloques": [{"n": 1, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 2, "r": [null, ["1.º", 100]]}, {"n": 3, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 4, "r": [null, ["2.º", 80]]}, {"n": 5, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 6, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 7, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 8, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 9, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 10, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 11, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 12, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 13, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 1", 30], ["Zona 3", 100]]}, {"n": 2, "r": [["Zona 1", 30], ["Zona 1", 30]]}, {"n": 3, "r": [["Sen zona", 0], ["Zona 3", 100]]}, {"n": 4, "r": [null, null]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 3, "empate": ["Uxía Iglesias", "Vítor Pazos"]}, {"nome": "Ruta 66", "persoas": ["Elena Rial", "Fran Otero"], "pts": 2190, "pts_p": [880, 1030], "feitos_b": [8, 11], "feitos_v": [4, 4], "bloques": [{"n": 1, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 2, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 3, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 4, "r": [null, ["3.º+", 60]]}, {"n": 5, "r": [null, ["1.º", 100]]}, {"n": 6, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 7, "r": [null, ["3.º+", 60]]}, {"n": 8, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 9, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 10, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 11, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 3", 100], ["Zona 2", 60]]}, {"n": 2, "r": [["Zona 1", 30], ["Zona 1", 30]]}, {"n": 3, "r": [["Zona 3", 100], ["Zona 2", 60]]}, {"n": 4, "r": [["Zona 1", 30], ["Zona 2", 60]]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 3, "empate": ["Elena Rial", "Fran Otero"]}, {"nome": "Cinta Americana", "persoas": ["Cristina Rial", "Damián Lago"], "pts": 1760, "pts_p": [890, 870], "feitos_b": [10, 11], "feitos_v": [4, 4], "bloques": [{"n": 1, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 2, "r": [null, null]}, {"n": 3, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 4, "r": [null, null]}, {"n": 5, "r": [["3.º+", 60], null]}, {"n": 6, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 7, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 8, "r": [null, ["2.º", 80]]}, {"n": 9, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 10, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 11, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 12, "r": [null, ["3.º+", 60]]}, {"n": 13, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 14, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 1", 30], ["Sen zona", 0]]}, {"n": 2, "r": [["Zona 2", 60], ["Sen zona", 0]]}, {"n": 3, "r": [["Sen zona", 0], ["Sen zona", 0]]}, {"n": 4, "r": [["Sen zona", 0], ["Zona 1", 30]]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 5, "empate": false}, {"nome": "Presa Fácil", "persoas": ["Carla Lago", "Diego Piñeiro"], "pts": 1410, "pts_p": [700, 710], "feitos_b": [6, 7], "feitos_v": [5, 5], "bloques": [{"n": 1, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 2, "r": [null, ["2.º", 80]]}, {"n": 3, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 4, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 5, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 6, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 7, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 8, "r": [null, null]}, {"n": 9, "r": [null, null]}, {"n": 10, "r": [null, null]}, {"n": 11, "r": [null, null]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 2", 60], ["Zona 2", 60]]}, {"n": 2, "r": [["Zona 2", 60], ["Zona 1", 30]]}, {"n": 3, "r": [["Zona 2", 60], ["Zona 2", 60]]}, {"n": 4, "r": [["Zona 2", 60], ["Zona 1", 30]]}, {"n": 5, "r": [["Sen zona", 0], ["Zona 1", 30]]}, {"n": 6, "r": [null, null]}], "pos": 6, "empate": false}, {"nome": "As Bloqueiras", "persoas": ["Eva Pazos", "Fiz Rial"], "pts": 1360, "pts_p": [760, 600], "feitos_b": [6, 6], "feitos_v": [5, 5], "bloques": [{"n": 1, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 2, "r": [null, ["3.º+", 60]]}, {"n": 3, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 4, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 5, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 6, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 7, "r": [["2.º", 80], null]}, {"n": 8, "r": [null, null]}, {"n": 9, "r": [null, null]}, {"n": 10, "r": [null, null]}, {"n": 11, "r": [null, null]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 1", 30], ["Sen zona", 0]]}, {"n": 2, "r": [["Zona 1", 30], ["Zona 1", 30]]}, {"n": 3, "r": [["Zona 3", 100], ["Zona 2", 60]]}, {"n": 4, "r": [["Zona 1", 30], ["Zona 2", 60]]}, {"n": 5, "r": [["Zona 1", 30], ["Zona 1", 30]]}, {"n": 6, "r": [null, null]}], "pos": 7, "empate": false}, {"nome": "Os Aseguradores", "persoas": ["Ana Souto", "Brais Lago"], "pts": 1210, "pts_p": [730, 480], "feitos_b": [9, 6], "feitos_v": [3, 3], "bloques": [{"n": 1, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 2, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 3, "r": [["1.º", 100], null]}, {"n": 4, "r": [["2.º", 80], null]}, {"n": 5, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 6, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 7, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 8, "r": [["3.º+", 60], null]}, {"n": 9, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 10, "r": [null, null]}, {"n": 11, "r": [null, null]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Sen zona", 0], ["Sen zona", 0]]}, {"n": 2, "r": [["Sen zona", 0], ["Sen zona", 0]]}, {"n": 3, "r": [["Zona 1", 30], ["Zona 2", 60]]}, {"n": 4, "r": [null, null]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 8, "empate": false}], "Veteranos": [{"nome": "Volume Zero", "persoas": ["Uxía Iglesias", "Vítor Pazos"], "pts": 2360, "pts_p": [1180, 1180], "feitos_b": [12, 11], "feitos_v": [5, 5], "bloques": [{"n": 1, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 2, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 3, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 4, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 5, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 6, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 7, "r": [null, ["1.º", 100]]}, {"n": 8, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 9, "r": [["3.º+", 60], null]}, {"n": 10, "r": [null, ["2.º", 80]]}, {"n": 11, "r": [["3.º+", 60], null]}, {"n": 12, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 13, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 14, "r": [["3.º+", 60], null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 2", 60], ["Zona 1", 30]]}, {"n": 2, "r": [["Zona 2", 60], ["Zona 3", 100]]}, {"n": 3, "r": [["Zona 1", 30], ["Zona 3", 100]]}, {"n": 4, "r": [["Zona 1", 30], ["Zona 1", 30]]}, {"n": 5, "r": [["Sen zona", 0], ["Sen zona", 0]]}, {"n": 6, "r": [null, null]}], "pos": 1, "empate": false}, {"nome": "Reunión Express", "persoas": ["Paula Castro", "Roi Bouzas"], "pts": 2010, "pts_p": [1000, 1010], "feitos_b": [8, 8], "feitos_v": [6, 6], "bloques": [{"n": 1, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 2, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 3, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 4, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 5, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 6, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 7, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 8, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 9, "r": [null, null]}, {"n": 10, "r": [null, null]}, {"n": 11, "r": [null, null]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 1", 30], ["Zona 3", 100]]}, {"n": 2, "r": [["Zona 1", 30], ["Zona 1", 30]]}, {"n": 3, "r": [["Zona 3", 100], ["Zona 2", 60]]}, {"n": 4, "r": [["Zona 2", 60], ["Zona 2", 60]]}, {"n": 5, "r": [["Sen zona", 0], ["Sen zona", 0]]}, {"n": 6, "r": [["Zona 3", 100], ["Zona 2", 60]]}], "pos": 2, "empate": false}, {"nome": "Magnesio Fino", "persoas": ["Lucía Piñeiro", "Martiño Freire"], "pts": 1980, "pts_p": [1000, 980], "feitos_b": [11, 10], "feitos_v": [5, 5], "bloques": [{"n": 1, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 2, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 3, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 4, "r": [null, ["2.º", 80]]}, {"n": 5, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 6, "r": [["3.º+", 60], null]}, {"n": 7, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 8, "r": [null, null]}, {"n": 9, "r": [["2.º", 80], null]}, {"n": 10, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 11, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 12, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 13, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Sen zona", 0], ["Zona 2", 60]]}, {"n": 2, "r": [["Sen zona", 0], ["Zona 2", 60]]}, {"n": 3, "r": [["Zona 3", 100], ["Zona 1", 30]]}, {"n": 4, "r": [["Sen zona", 0], ["Sen zona", 0]]}, {"n": 5, "r": [["Zona 2", 60], ["Zona 1", 30]]}, {"n": 6, "r": [null, null]}], "pos": 3, "empate": false}, {"nome": "Ancoraxe", "persoas": ["Sabela Freire", "Tomé Area"], "pts": 1970, "pts_p": [1140, 830], "feitos_b": [9, 9], "feitos_v": [6, 6], "bloques": [{"n": 1, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 2, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 3, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 4, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 5, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 6, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 7, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 8, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 9, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 10, "r": [null, null]}, {"n": 11, "r": [null, null]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 2", 60], ["Sen zona", 0]]}, {"n": 2, "r": [["Zona 3", 100], ["Zona 1", 30]]}, {"n": 3, "r": [["Zona 3", 100], ["Sen zona", 0]]}, {"n": 4, "r": [["Zona 1", 30], ["Sen zona", 0]]}, {"n": 5, "r": [["Zona 3", 100], ["Sen zona", 0]]}, {"n": 6, "r": [["Zona 1", 30], ["Zona 3", 100]]}], "pos": 4, "empate": false}, {"nome": "Dous e Ningún", "persoas": ["Noa Otero", "Óscar Pazos"], "pts": 1780, "pts_p": [970, 810], "feitos_b": [9, 8], "feitos_v": [4, 4], "bloques": [{"n": 1, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 2, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 3, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 4, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 5, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 6, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 7, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 8, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 9, "r": [["2.º", 80], null]}, {"n": 10, "r": [null, null]}, {"n": 11, "r": [null, null]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Sen zona", 0], ["Zona 3", 100]]}, {"n": 2, "r": [["Zona 2", 60], ["Zona 3", 100]]}, {"n": 3, "r": [["Zona 1", 30], ["Sen zona", 0]]}, {"n": 4, "r": [["Zona 3", 100], ["Zona 1", 30]]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 5, "empate": false}, {"nome": "Bocadillo de Grao", "persoas": ["Alba Bouzas", "Bieito Souto"], "pts": 1650, "pts_p": [950, 700], "feitos_b": [11, 8], "feitos_v": [2, 2], "bloques": [{"n": 1, "r": [["1.º", 100], ["2.º", 80]]}, {"n": 2, "r": [["2.º", 80], null]}, {"n": 3, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 4, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 5, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 6, "r": [["3.º+", 60], null]}, {"n": 7, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 8, "r": [["2.º", 80], null]}, {"n": 9, "r": [["3.º+", 60], ["3.º+", 60]]}, {"n": 10, "r": [["2.º", 80], ["1.º", 100]]}, {"n": 11, "r": [["1.º", 100], ["3.º+", 60]]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 3", 100], ["Zona 3", 100]]}, {"n": 2, "r": [["Zona 1", 30], ["Sen zona", 0]]}, {"n": 3, "r": [null, null]}, {"n": 4, "r": [null, null]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 6, "empate": false}, {"nome": "Diedro", "persoas": ["Eva Pazos", "Fiz Rial"], "pts": 1610, "pts_p": [730, 880], "feitos_b": [8, 9], "feitos_v": [3, 3], "bloques": [{"n": 1, "r": [["2.º", 80], null]}, {"n": 2, "r": [null, ["3.º+", 60]]}, {"n": 3, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 4, "r": [null, ["2.º", 80]]}, {"n": 5, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 6, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 7, "r": [null, null]}, {"n": 8, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 9, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 10, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 11, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 1", 30], ["Sen zona", 0]]}, {"n": 2, "r": [["Zona 3", 100], ["Zona 3", 100]]}, {"n": 3, "r": [["Sen zona", 0], ["Sen zona", 0]]}, {"n": 4, "r": [null, null]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 7, "empate": false}, {"nome": "Os do Morrazo", "persoas": ["Cristina Rial", "Damián Lago"], "pts": 1250, "pts_p": [600, 650], "feitos_b": [6, 6], "feitos_v": [2, 2], "bloques": [{"n": 1, "r": [["1.º", 100], ["1.º", 100]]}, {"n": 2, "r": [["3.º+", 60], ["2.º", 80]]}, {"n": 3, "r": [["2.º", 80], ["2.º", 80]]}, {"n": 4, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 5, "r": [["3.º+", 60], ["1.º", 100]]}, {"n": 6, "r": [["2.º", 80], ["3.º+", 60]]}, {"n": 7, "r": [null, null]}, {"n": 8, "r": [null, null]}, {"n": 9, "r": [null, null]}, {"n": 10, "r": [null, null]}, {"n": 11, "r": [null, null]}, {"n": 12, "r": [null, null]}, {"n": 13, "r": [null, null]}, {"n": 14, "r": [null, null]}, {"n": 15, "r": [null, null]}], "vias": [{"n": 1, "r": [["Zona 3", 100], ["Zona 1", 30]]}, {"n": 2, "r": [["Zona 2", 60], ["Zona 3", 100]]}, {"n": 3, "r": [null, null]}, {"n": 4, "r": [null, null]}, {"n": 5, "r": [null, null]}, {"n": 6, "r": [null, null]}], "pos": 8, "empate": false}]};
+  const marco = document.getElementById('marco');
+  document.getElementById('pregar').addEventListener('click', (e) => {
+    const pregada = marco.classList.toggle('pregada');
+    e.currentTarget.setAttribute('aria-label', pregada ? 'Expandir a barra' : 'Contraer a barra');
+  });
+
+  // ---- Menú ⋯ da cabeceira ----
+  const botonMais = document.getElementById('boton-mais'), menu = document.getElementById('menu-mais');
+  function menuAberto(aberto) { menu.hidden = !aberto; botonMais.setAttribute('aria-expanded', String(aberto)); if (aberto) menu.querySelector('[role="menuitem"]').focus(); }
+  botonMais.addEventListener('click', () => menuAberto(menu.hidden));
+  menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { menuAberto(false); botonMais.focus(); } });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.menu-mais')) menuAberto(false); });
+
+  const fmt = (n) => n + ' pts';   // coma na app: '{puntos} pts', sen separador de miles
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const FRECHA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6b78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+  const ICO_X = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const NIV = { B: [["1.º", 100], ["2.º", 80], ["3.º+", 60]], V: [["Sen zona", 0], ["Zona 1", 30], ["Zona 2", 60], ["Zona 3", 100]] };
+  const NON_INTENTADA = ["Non intentada", 0];
+
+  // ---- Estado: sae da dirección (?cat, ?equipo, ?proba), coma as rutas de Angular ----
+  let categoria = 'Absoluta', equipoNome = null, proba = null;
+  // Estado da competición no boceto: ?finalizada (sen publicar) e ?finalizada&publicada.
+  const FINALIZADA = /finalizada/.test(location.search + location.hash), PUBLICADA = /publicada/.test(location.search + location.hash);   // proba = 'B3', 'V2'…
+  // No boceto vai despois de # (funciona tamén abrindo o ficheiro co dobre clic); en Angular serán rutas de verdade.
+  function lerDireccion() {
+    const p = new URLSearchParams(location.hash.slice(1) || location.search);
+    categoria = DATOS[p.get('cat')] ? p.get('cat') : 'Absoluta';
+    equipoNome = p.get('equipo') && equipo(p.get('equipo')) ? p.get('equipo') : null;
+    proba = !FINALIZADA && equipoNome && /^[BV]\d+$/.test(p.get('proba') || '') && probaDe(p.get('proba')) ? p.get('proba') : null;
+  }
+  function ir(eq, pr) {
+    if (hayCambios() && (eq !== equipoNome || pr !== proba) && !confirm('Descartar os cambios sen gardar?')) return;
+    const p = new URLSearchParams();
+    if (categoria !== 'Absoluta') p.set('cat', categoria);
+    if (eq) p.set('equipo', eq);
+    if (eq && pr) p.set('proba', pr);
+    location.hash = p.toString() || 'clasificacion';   // cada nivel, unha entrada no historial
+    ultimo = location.hash;
+    lerDireccion(); pintar(true);
+  }
+  let ultimo = location.hash;
+  window.addEventListener('hashchange', () => { if (location.hash === ultimo) return; ultimo = location.hash; lerDireccion(); pintar(true); });
+  // "Resultados" na barra lateral leva sempre á clasificación (fai de pai, sen "← Volver").
+  document.querySelector('.subnav .nav.on').addEventListener('click', (e) => { e.preventDefault(); ir(null, null); });
+
+  const equipo = (nome) => DATOS[categoria].find((x) => x.nome === nome);
+  function probaDe(id) { const f = equipo(equipoNome); if (!f) return null; const l = id[0] === 'B' ? f.bloques : f.vias; return l.find((x) => x.n === +id.slice(1)) || null; }
+  const ptsTipo = (f, i, tipo) => (tipo === 'B' ? f.bloques : f.vias).reduce((t, pr) => t + (pr.r[i] ? pr.r[i][1] : 0), 0);
+  function recalcular(f) {
+    f.pts_p = f.persoas.map((_, i) => ptsTipo(f, i, 'B') + ptsTipo(f, i, 'V'));
+    f.feitos_b = f.persoas.map((_, i) => f.bloques.filter((pr) => pr.r[i]).length);
+    f.feitos_v = f.persoas.map((_, i) => f.vias.filter((pr) => pr.r[i]).length);
+    f.pts = f.pts_p.reduce((a, b) => a + b, 0);
+    const todas = DATOS[categoria].slice().sort((a, b) => b.pts - a.pts);
+    todas.forEach((x, i) => { x.pos = i && x.pts === todas[i - 1].pts ? todas[i - 1].pos : i + 1; });
+    todas.forEach((x) => { x.empate = x.persoas.length > 0 && todas.some((y) => y !== x && y.pts === x.pts); });
+    DATOS[categoria] = todas;
+  }
+
+  function pintar(mover) {
+    const nivel = proba ? 'edicion' : equipoNome ? 'ficha' : 'clas';
+    document.getElementById('vista-clas').hidden = nivel !== 'clas';
+    document.getElementById('vista-ficha').hidden = nivel !== 'ficha';
+    document.getElementById('vista-edicion').hidden = nivel !== 'edicion';
+    if (nivel === 'clas') { pintarCategorias(); pintarClas(); }
+    if (nivel === 'ficha') pintarFicha();
+    if (nivel === 'edicion') pintarEdicion();
+    if (mover) {   // ao cambiar de nivel: arriba de todo e o foco no título, coma fai a app
+      window.scrollTo(0, 0);
+      document.getElementById(nivel === 'clas' ? 't-clasificacion' : nivel === 'ficha' ? 't-ficha' : 't-edicion').focus({ preventScroll: true });
+    }
+  }
+
+  // ---- Nivel 1: clasificación ----
+  function pintarCategorias() {
+    document.getElementById('categorias').innerHTML = Object.keys(DATOS).map((c) =>
+      '<button type="button" class="cat-boton" aria-pressed="' + (c === categoria) + '">' + esc(c) + '</button>').join('');
+    document.querySelectorAll('.cat-boton').forEach((b) => b.addEventListener('click', () => {
+      categoria = b.textContent;
+      pintarCategorias(); pintarClas();   // a categoría non crea entrada no historial
+    }));
+  }
+  function celaPersoa(f, i) {
+    if (i >= f.persoas.length) return '<span class="suave">' + (f.persoas.length ? 'Praza libre' : 'Sen ninguén dentro') + '</span>';
+    return '<span class="persoa-txt"><span class="nome-p" title="' + esc(f.persoas[i]) + '">' + esc(f.persoas[i]) + '</span><span class="talla">' + fmt(f.pts_p[i]) + '</span></span>';
+  }
+  function pintarClas() {
+    const q = document.getElementById('busca').value.trim().toLowerCase();
+    const todas = DATOS[categoria];
+    const filas = todas.filter((f) => !q || (f.nome + ' ' + f.persoas.join(' ')).toLowerCase().includes(q));
+    document.getElementById('cab-equipos').textContent = q ? 'Equipos (' + filas.length + ' de ' + todas.length + ')' : 'Equipos (' + todas.length + ')';
+    document.getElementById('filas-clas').innerHTML = filas.map((f) =>
+      '<a href="#equipo=' + encodeURIComponent(f.nome) + '" class="fila clas pulsable" data-equipo="' + esc(f.nome) + '" aria-label="' + f.pos + '.º' + (f.empate ? ', empate' : '') + ', ' + esc(f.nome) + ', ' + f.pts + ' puntos: ver a ficha">' +
+      '<span class="pos">' + f.pos + '.º</span><span>' + esc(f.nome) + '</span>' + celaPersoa(f, 0) + celaPersoa(f, 1) +
+      '<span class="pts-col">' + fmt(f.pts) + '</span><span class="frecha">' + FRECHA + '</span></a>').join('');
+    const sen = document.getElementById('sen-clas');
+    sen.hidden = filas.length > 0; sen.textContent = 'Ningún equipo coincide coa busca.';
+    document.querySelectorAll('#filas-clas .fila').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); ir(a.dataset.equipo, null); }));
+  }
+  document.getElementById('busca').addEventListener('input', pintarClas);
+
+  // ---- Nivel 2: ficha do equipo ----
+  const resultado = (r) => !r ? '<span class="sen-res" title="Sen rexistrar">—</span>'
+    : '<span class="res"><span>' + esc(r[0]) + '</span><span class="pts">+' + r[1] + '</span></span>';   // '+{puntos}' (puntos.mais), coma na ficha actual
+  function taboaProbas(f, tipo) {
+    const lista = tipo === 'B' ? f.bloques : f.vias;
+    const cab = '<div class="fila cab proba" aria-hidden="true"><span>Proba</span>' + f.persoas.map((p) => '<span class="cela-p"><span class="cab-nome" title="' + esc(p) + '">' + esc(p) + '</span></span>').join('') + (f.persoas.length < 2 ? '<span></span>' : '') + '<span></span></div>';
+    return cab + lista.map((pr) => {
+      const id = tipo + pr.n;
+      const desc = f.persoas.map((p, i) => p + ' ' + (pr.r[i] ? pr.r[i][0] : 'sen rexistrar')).join(', ');
+      const celas = '<span class="proba-n">' + id + '</span>' + f.persoas.map((_, i) => '<span class="cela-p">' + resultado(pr.r[i]) + '</span>').join('') + (f.persoas.length < 2 ? '<span></span>' : '');
+      if (FINALIZADA) return '<div class="fila proba" data-proba="' + id + '">' + celas + '<span></span></div>';
+      return '<a href="#equipo=' + encodeURIComponent(f.nome) + '&proba=' + id + '" class="fila proba pulsable" data-proba="' + id + '" aria-label="' + id + ': ' + esc(desc) + '. Editar">' +
+        celas + '<span class="frecha">' + FRECHA + '</span></a>';
+    }).join('');
+  }
+  // "12 / 15" e, á dereita, os puntos dese tipo en gris (mesmo formato que nivel e puntos nas probas).
+  const conta = (feitas, total, pts) => '<span class="res conta"><span>' + feitas + ' / ' + total + '</span><span class="pts">' + fmt(pts) + '</span></span>';
+  function pintarFicha() {
+    const f = equipo(equipoNome);
+    document.getElementById('t-ficha').textContent = 'Equipo';
+    document.getElementById('resumo-equipo').innerHTML =
+      '<div class="re-dato"><span class="re-etiq">Posición</span><span class="re-valor">' + f.pos + '.º' + (f.empate ? '<span class="oculto"> (empate)</span>' : '') + '</span></div>' +
+      '<div class="re-dato"><span class="re-etiq">Equipo</span><span class="re-valor">' + esc(f.nome) + '</span></div>' +
+      '<div class="re-dato"><span class="re-etiq">Categoría</span><span class="re-valor">' + esc(categoria) + '</span></div>' +
+      '<div class="re-dato total"><span class="re-etiq">Puntos totais</span><span class="re-valor">' + f.pts + '<small>pts</small></span></div>';
+    document.getElementById('filas-persoas').innerHTML = f.persoas.length ? f.persoas.map((p, i) =>
+      '<div class="fila persoas-ficha"><span>' + esc(p) + '</span>' + conta(f.feitos_b[i], f.bloques.length, ptsTipo(f, i, 'B')) + conta(f.feitos_v[i], f.vias.length, ptsTipo(f, i, 'V')) +
+      '<span class="pts-col">' + fmt(f.pts_p[i]) + '</span></div>').join('')
+      : '<p class="sen-resultados">Sen ninguén dentro.</p>';
+    const conPersoas = f.persoas.length > 0;
+    document.querySelector('#vista-ficha .fila-seccions').hidden = !conPersoas;
+    if (!conPersoas) return;
+    document.getElementById('taboa-bloques').innerHTML = taboaProbas(f, 'B');
+    document.getElementById('taboa-vias').innerHTML = taboaProbas(f, 'V');
+    document.querySelectorAll('#vista-ficha a.fila.proba').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); ir(equipoNome, a.dataset.proba); }));
+  }
+
+  // ---- Nivel 3: edición dunha proba ----
+  // Bloques e vías gárdanse igual: marcar e "Confirmar". marcas = o marcado (aínda sen gardar) de cada persoa.
+  let marcas = [], avisoGardado = null;
+  const clave = (r) => r ? r[0] : '';
+  const cambiada = (i) => clave(marcas[i]) !== clave(probaDe(proba).r[i]);
+  const hayCambios = () => !!proba && !!probaDe(proba) && marcas.some((_, i) => cambiada(i));
+  const ICO_LIXO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+  function pintarEdicion(manterMarcas) {
+    const f = equipo(equipoNome), pr = probaDe(proba), tipo = proba[0];
+    document.getElementById('t-edicion').textContent = 'Proba';
+    if (!manterMarcas) marcas = f.persoas.map((_, i) => pr.r[i]);
+    const lista = tipo === 'B' ? f.bloques : f.vias, k = lista.indexOf(pr);
+    const ant = k > 0 ? tipo + lista[k - 1].n : null, seg = k < lista.length - 1 ? tipo + lista[k + 1].n : null;
+    const ultimo = NIV[tipo].length - 1;
+    // Bloques: "1", "2", "3+" (número de intentos, coma o participante); vías: a zona.
+    const textoBoton = (n, j) => tipo === 'B' ? (j + 1) + (j === ultimo ? '+' : '') : n;
+    const ariaBoton = (n, j) => tipo === 'B' ? (j === 0 ? '1 intento' : j === ultimo ? (j + 1) + ' ou máis intentos' : (j + 1) + ' intentos') : n;
+    // Marcado e gardado: azul cheo. Marcado sen gardar: borde azul e fondo claro.
+    const estadoBoton = (i, n) => { const m = !!marcas[i] && marcas[i][0] === n; return ' aria-pressed="' + m + '"' + (m && cambiada(i) ? ' data-sen-gardar' : ''); };
+    const persoas = f.persoas.map((p, i) => {
+      const r = pr.r[i];
+      const botons = NIV[tipo].map(([n], j) => '<button type="button" class="nivel-ed" data-i="' + i + '" data-j="' + j + '" aria-label="' + ariaBoton(n, j) + '"' + estadoBoton(i, n) + '>' + esc(textoBoton(n, j)) + '</button>').join('');
+      const lixo = r ? '<button type="button" class="ib-claro borrar" data-i="' + i + '" aria-label="Borrar o resultado de ' + esc(p) + '" title="Borrar resultado">' + ICO_LIXO + '</button>' : '';
+      const nonInt = !r && tipo === 'V' ? '<button type="button" class="boton-secundario non-int" data-i="' + i + '"' + estadoBoton(i, NON_INTENTADA[0]) + '>Non intentada</button>' : '';
+      return '<div class="ed-persoa" role="group" aria-label="' + esc(p) + '">' +
+        '<div class="ed-cab-p"><p class="ed-nome">' + esc(p) + '</p>' +
+          (r ? '<span class="ed-pts">' + fmt(r[1]) + '</span>' : '<span class="ed-pts sen">Sen rexistrar</span>') + lixo + '</div>' +
+        '<p class="ed-pregunta" aria-hidden="true">' + (tipo === 'B' ? 'Número de intentos:' : 'Zona:') + '</p>' +
+        '<div class="niveis-ed" role="group" aria-label="' + (tipo === 'B' ? 'Número de intentos, ' : 'Zona, ') + esc(p) + '">' + botons + '</div>' + nonInt + '</div>';
+    }).join('');
+    // "Confirmar" sempre co mesmo texto, activo só se hai cambios; "Cancelar" volve ao gardado.
+    const cambios = hayCambios();
+    const pe = '<div class="ed-pe">' + (cambios ? '<button type="button" class="boton-secundario" id="cancelar">Cancelar</button>' : '') +
+      '<button type="button" class="boton-principal" id="confirmar"' + (cambios ? '' : ' disabled') + '>Confirmar</button></div>';
+    const frecha = (id, txt) => '<button type="button" class="boton-secundario" data-ir="' + (id || '') + '"' + (id ? ' aria-label="Ir a ' + id + '"' : ' disabled') + '>' + txt + '</button>';
+    document.getElementById('panel-edicion').innerHTML =
+      // Na franxa, só a proba ("Bloque 1" / "Vía 1"; texto novo: hoxe prueba.bloque é "B{n}").
+      '<div class="ed-franxa"><span class="ed-proba">' + (tipo === 'B' ? 'Bloque ' : 'Vía ') + proba.slice(1) + '</span>' +
+        '<nav class="ed-nav" aria-label="Outras probas">' + frecha(ant, ant ? '‹ ' + ant : '‹') + frecha(seg, seg ? seg + ' ›' : '›') + '</nav></div>' +
+      '<div class="ed-persoas">' + persoas + '</div>' + pe;
+    const panel = document.getElementById('panel-edicion');
+    const marcar = (i, v, sel) => { marcas[i] = v; pintarEdicion(true); foco(sel); };
+    panel.querySelectorAll('.nivel-ed').forEach((b) => b.addEventListener('click', () => marcar(+b.dataset.i, NIV[tipo][+b.dataset.j], '.nivel-ed[data-i="' + b.dataset.i + '"][data-j="' + b.dataset.j + '"]')));
+    panel.querySelectorAll('.non-int').forEach((b) => b.addEventListener('click', () => marcar(+b.dataset.i, NON_INTENTADA, '.non-int[data-i="' + b.dataset.i + '"]')));
+    panel.querySelectorAll('.ed-nav [data-ir]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.ir) ir(equipoNome, b.dataset.ir); }));
+    panel.querySelectorAll('.borrar').forEach((b) => b.addEventListener('click', () => {
+      const i = +b.dataset.i;   // borrar segue sendo inmediato, con confirmación; non toca o marcado da outra persoa
+      if (confirm('Borrar o resultado de ' + f.persoas[i] + ' en ' + proba + '?')) { pr.r[i] = null; marcas[i] = null; recalcular(f); pintarEdicion(true); gardado(); foco('.nivel-ed[data-i="' + i + '"]'); }
+    }));
+    const canc = document.getElementById('cancelar');
+    if (canc) canc.addEventListener('click', () => { pintarEdicion(false); foco('.nivel-ed'); });
+    document.getElementById('confirmar').addEventListener('click', () => {
+      marcas.forEach((m, i) => { pr.r[i] = m; }); recalcular(f);
+      pintarEdicion(true); gardado();
+      if (!foco('.ed-nav button:last-child:not([disabled])')) foco('.nivel-ed');   // listo para pasar á seguinte
+    });
+  }
+  // Tras gardar, queda na proba e aparece "✓ Gardado" en lima xunto ao título (coma no B18) uns segundos.
+  function gardado() {
+    const t = document.getElementById('t-edicion');
+    t.insertAdjacentHTML('beforeend', '<span class="gardado" role="status">✓ Gardado</span>');
+    clearTimeout(avisoGardado);
+    avisoGardado = setTimeout(() => { const g = t.querySelector('.gardado'); if (g) g.remove(); }, 2500);
+  }
+  const foco = (sel) => { const el = document.querySelector(sel); if (el) el.focus(); return !!el; };
+  // Ao volver á ficha tras Confirmar, a proba ilumínase un instante.
+  function iluminar(id) {
+    const fila = document.querySelector('a.fila.proba[data-proba="' + id + '"]');
+    if (!fila) return;
+    fila.classList.add('cambiada'); fila.focus({ preventScroll: true }); fila.scrollIntoView({ block: 'center' });
+    setTimeout(() => fila.classList.remove('cambiada'), 900);
+  }
+
+  // Frechas de volver: a ficha volve á clasificación co equipo enfocado; a edición, á ficha coa proba enfocada.
+  document.getElementById('volver-ficha').addEventListener('click', () => { const volta = equipoNome; ir(null, null); foco('#filas-clas a.fila[data-equipo="' + volta.replace(/"/g, '\\"') + '"]'); });
+  document.getElementById('volver-edicion').addEventListener('click', () => { const volta = proba; ir(equipoNome, null); foco('a.fila.proba[data-proba="' + volta + '"]'); });
+
+  if (FINALIZADA) {
+    document.querySelector('.estado-actual').textContent = 'Finalizada';
+    document.querySelector('.cabeceira .boton-lima').style.display = 'none';   // en FINALIZADA non hai cambio de estado (coma no B21)
+    document.getElementById('t-clasificacion').textContent = 'Clasificación final';   // sen "En directo": xa non cambia
+    document.querySelectorAll('.aviso-publicar').forEach((a) => { a.hidden = PUBLICADA; });
+  }
+  document.querySelectorAll('.ir-publico').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));   // no boceto, Público é o B21
+
+  lerDireccion(); pintar(false);
+</script>
+</body>
+</html>

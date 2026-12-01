@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klasifika · Clasificación pública (boceto B30)</title>
+<!-- Boceto B30: a clasificación pública no móbil (/p/:codigo), sen sesión, co estilo unificado do móbil (B25-B26).
+     San Granito 2027, datos ficticios. Estados: en directo (por defecto), ?final, ?oculta, ?nonempezou, ?caducada e
+     ?senconexion (o punto pasa a gris). Pensado para 360-430 px; nun PC vese centrado a 430 px. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* ---- Base do móbil (B25-B26) ---- */
+html{background:#1d1d20}
+body{margin:0;font-family:Barlow,sans-serif;color:#17212b;background:#2a2a2e radial-gradient(circle at 10px 10px,rgba(0,0,0,.45) 1.9px,transparent 2.4px) 0 0/40px 40px;min-height:100vh;max-width:430px;margin:0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.04)}
+/* Cabeceira: o logo á esquerda e a competición á dereita, onde o participante ten o seu nome (aquí non hai sesión). */
+.cabeceira{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;box-sizing:border-box;background:#131715;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.cabeceira::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;background:linear-gradient(#2d8ebc 0 4px,#b5d334 4px 7px)}
+.logo-cab{flex:none;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;line-height:1;color:#fff}
+.logo-cab span{color:#b5d334}
+.org-cab{flex:1;min-width:0;margin:0;text-align:right;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{padding:24px 16px calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+/* Título: a competición en maiúsculas pequenas enriba de "Clasificación", e o estado ao lado. */
+.cab-titulo{display:flex;flex-direction:column;gap:4px}
+.etiq-claro{margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b8c3cc}
+.seccion{margin:0;flex-wrap:wrap;gap:4px 10px;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.directo{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-family:Barlow,sans-serif;font-size:14px;font-weight:500;color:#fff;vertical-align:middle;text-shadow:none}
+.directo[hidden]{display:none}
+.punto-directo{width:8px;height:8px;border-radius:50%;background:#b5d334;box-shadow:0 0 0 3px rgba(181,211,52,.25)}
+.punto-directo.gris{background:#8a96a3;box-shadow:0 0 0 3px rgba(138,150,163,.25)}
+.hora{color:#b8c3cc;font-variant-numeric:tabular-nums}
+.panel{background:#fff;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.3);padding:16px}
+.aviso{margin:0;color:#2d3742;line-height:1.45}
+.aviso-sen-conexion{margin:0;font-size:14px;color:#dce3e8}
+.aviso-sen-conexion[hidden]{display:none}
+/* Categorías a todo o ancho (coma no B26). */
+.categorias{display:flex;border:1px solid #c4ccd4;border-radius:8px;overflow:hidden;background:#fff}
+.cat-boton{flex:1 1 0;min-width:0;font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 8px;border:0;border-left:1px solid #c4ccd4;background:#fff;color:#5f6b78;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-boton:first-child{border-left:0}
+.cat-boton[aria-pressed="true"]{background:#2679a0;color:#fff}
+.cat-boton:focus-visible{outline:2px solid #2679a0;outline-offset:-2px}
+/* Táboa Pos. · Equipo · Puntos coma no B26, co podio destacado (raia lima no 1.º, gris no 2.º e 3.º). Sen fila propia. */
+.taboa{margin:0;padding:0;list-style:none;background:#fff;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.3);overflow:hidden}
+.fila{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:52px;padding:6px 16px;border-top:1px solid #dfe4ea;font-variant-numeric:tabular-nums}
+.fila:first-child{border-top:0}
+.pos{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700}
+.equipo{display:flex;flex-direction:column;min-width:0}
+.equipo .nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pts{color:#5f6b78;white-space:nowrap}
+/* Podio en ouro, prata e bronce: a raia no ton claro e o número nun ton algo máis escuro da mesma cor, para que
+   o número teña contraste abondo sobre branco e sobre o azul claro da fila propia (3:1 ou máis, texto grande). */
+.fila.p1{box-shadow:inset 5px 0 0 #d4a72c}
+.fila.p2{box-shadow:inset 5px 0 0 #a9b4be}
+.fila.p3{box-shadow:inset 5px 0 0 #b0703c}
+.fila.p1 .pos{color:#a77c0c}
+.fila.p2 .pos{color:#7d8894}
+.fila.p3 .pos{color:#b0703c}
+.fila.podio{min-height:56px}
+.sen-equipos{margin:0;padding:16px;color:#5f6b78}
+.vista[hidden]{display:none}
+</style>
+</head>
+<body>
+  <header class="cabeceira">
+    <span class="logo-cab">Klasi<span>fika</span></span>
+    <p class="org-cab">San Granito 2027</p>
+  </header>
+
+  <main>
+    <div class="cab-titulo" id="cab-titulo">
+      <!-- Coma no B26: "Clasificación" e ao lado "En directo". -->
+      <h1 class="seccion" id="t-clas"><span id="t-texto">Clasificación</span> <span class="directo" id="directo"><span class="punto-directo" id="punto" aria-hidden="true"></span><span id="texto-directo">En directo</span></span></h1>
+    </div>
+    <p class="aviso-sen-conexion" id="sen-conexion" role="status" hidden>Sen conexión. A clasificación pode non estar ao día.</p>
+
+    <!-- En curso ou finalizada e visible: categorías e táboa -->
+    <div class="vista" id="v-taboa" style="display:flex;flex-direction:column;gap:12px">
+      <div class="categorias" role="group" aria-label="Categorías" id="categorias"></div>
+      <ol class="taboa" id="lista"></ol>
+    </div>
+
+    <!-- Avisos: oculta, aínda non empezou, ligazón caducada ou non atopada -->
+    <div class="panel vista" id="v-aviso" hidden><p class="aviso" id="texto-aviso"></p></div>
+  </main>
+<script>
+  const params = new URLSearchParams(location.search);
+  const CLAS = {
+    'Iniciación': [['Granito Vivo', 2060], ['Regleta Brava', 1970], ['Romeu', 1840], ['Mosquetón Feliz', 1820], ['Os do Castro', 1420], ['Chapas e Cordas', 1390], ['Os Desplomados', 980], ['Fisura', 0]],
+    'Absoluta': [['Panza de Burro', 2560], ['Top ou Nada', 2330], ['Pés de Gato', 2190], ['Ruta 66', 2190], ['Cinta Americana', 1760], ['Presa Fácil', 1410], ['As Bloqueiras', 1360], ['Os Aseguradores', 1210]],
+    'Veteranos': [['Volume Zero', 2360], ['Reunión Express', 2010], ['Magnesio Fino', 1980], ['Ancoraxe', 1970], ['Dous e Ningún', 1780], ['Bocadillo de Grao', 1650], ['Diedro', 1610], ['Os do Morrazo', 1250]],
+  };
+  let categoria = 'Absoluta';
+  function pintar() {
+    document.getElementById('categorias').innerHTML = Object.keys(CLAS).map((c) => '<button type="button" class="cat-boton" aria-pressed="' + (c === categoria) + '">' + c + '</button>').join('');
+    document.querySelectorAll('.cat-boton').forEach((b) => b.addEventListener('click', () => { categoria = b.textContent; pintar(); }));
+    const filas = CLAS[categoria].slice().sort((a, b) => b[1] - a[1]);
+    let pos = 0;
+    document.getElementById('lista').innerHTML = filas.length ? filas.map(([nome, pts], i) => {
+      pos = i && pts === filas[i - 1][1] ? pos : i + 1;
+      const empate = filas.some((x, k) => k !== i && x[1] === pts);
+      const podio = pos <= 3 && pts > 0 ? ' podio p' + pos : '';
+      return '<li class="fila' + podio + '"><span class="pos"' + (empate ? ' aria-label="' + pos + '.º, empate"' : '') + '>' + pos + '.º</span>' +
+        '<span class="equipo"><span class="nome">' + nome + '</span></span><span class="pts">' + pts + ' pts</span></li>';
+    }).join('') : '<li><p class="sen-equipos">Aínda non hai ningún equipo nesta categoría.</p></li>';
+  }
+  function aviso(texto, conTitulo) {
+    document.getElementById('v-taboa').hidden = true;
+    document.getElementById('v-taboa').style.display = 'none';
+    document.getElementById('v-aviso').hidden = false;
+    document.getElementById('texto-aviso').textContent = texto;
+    document.getElementById('directo').hidden = true;
+    if (!conTitulo) document.getElementById('cab-titulo').hidden = true;
+  }
+  // Estados (os textos son os de hoxe, de gl.ts)
+  if (params.has('final')) { document.getElementById('directo').hidden = true; document.getElementById('t-texto').textContent = 'Clasificación final'; }
+  if (params.has('senconexion')) { document.getElementById('punto').classList.add('gris'); document.getElementById('sen-conexion').hidden = false; }
+  pintar();
+  if (params.has('oculta')) aviso('A organización ocultou a clasificación', true);
+  if (params.has('nonempezou')) aviso('A competición aínda non empezou', true);
+  if (params.has('caducada')) aviso('Esta clasificación xa non está dispoñible.', false);
+</script>
+</body>
+</html>

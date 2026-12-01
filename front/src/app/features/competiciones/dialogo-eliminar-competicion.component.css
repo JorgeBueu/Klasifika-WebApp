@@ -1,0 +1,31 @@
+/* El aspecto del diálogo es dialog.dialogo (styles.css); aquí solo su ancho máximo y el color de texto. */
+dialog.dialogo {
+  max-width: min(460px, calc(100vw - 32px));
+  color: var(--texto);
+}
+
+h2 {
+  margin: 0 0 var(--esp-3);
+  font-size: var(--letra-media);
+}
+
+p {
+  margin: 0 0 var(--esp-3);
+  line-height: 1.4;
+}
+
+.cifras {
+  font-weight: 700;
+  color: var(--error);
+}
+
+label {
+  display: block;
+  margin-bottom: var(--esp-2);
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: var(--esp-4);
+}

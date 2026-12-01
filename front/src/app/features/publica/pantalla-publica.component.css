@@ -1,0 +1,338 @@
+:host {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--tv-fondo);
+  color: var(--tv-texto);
+  font-family: 'Barlow', system-ui, sans-serif;
+}
+:host(.sin-cursor) {
+  cursor: none;
+}
+p {
+  margin: 0;
+}
+.cabecera {
+  flex: none;
+  height: 176px; /* medida */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-8);
+  padding: 0 var(--tv-esp-lateral);
+}
+.titulos {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+.organizacion {
+  font-size: var(--tv-letra-22);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tv-naranja);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+h1 {
+  margin: 0;
+  font-size: var(--tv-letra-64);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.estado {
+  font-size: var(--tv-letra-28);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--tv-suave);
+}
+.punto {
+  color: var(--tv-naranja);
+}
+.punto.gris {
+  color: var(--tv-apagado);
+}
+.derecha {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-8);
+}
+.siguea {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+}
+.siguea > span {
+  flex: none;
+  white-space: nowrap;
+  font-size: var(--tv-letra-22);
+  line-height: 1.2;
+  text-align: right;
+  color: var(--tv-suave);
+}
+.qr {
+  width: 160px;
+  height: 160px; /* medida */
+}
+@media (max-height: 800px) {
+  .qr {
+    width: 120px;
+    height: 120px; /* medida */
+  }
+}
+.marca {
+  font-size: var(--marca-media);
+  font-weight: 700;
+}
+.marca > span {
+  color: var(--tv-verde);
+}
+.cuerpo {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  /* 48 px de márgenes en total (P19); los 44 de abajo dejan sitio a los controles, fuera de la zona de las filas. */
+  padding: var(--esp-1) var(--tv-esp-lateral) var(--tv-esp-inferior);
+}
+.titulo {
+  flex: none;
+  height: 72px; /* medida */
+  display: flex;
+  align-items: center;
+}
+h2 {
+  margin: 0;
+  font-size: var(--tv-letra-48);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tv-verde);
+}
+.paxina {
+  margin-left: var(--esp-6);
+  font-size: var(--tv-letra-36);
+  color: var(--tv-suave);
+}
+.zona {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.texto-grande {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--tv-esp-lateral);
+  font-size: var(--tv-letra-64);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+.filas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fila {
+  height: 64px; /* medida */
+  /* ALTO_FILA del .ts: la altura de la fila y la del cálculo de filas por página deben coincidir. */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-6);
+  padding: 0 var(--esp-6);
+  border-bottom: 2px solid var(--tv-fondo);
+  background: var(--tv-fondo-fila, var(--tv-tarjeta));
+  font-size: var(--tv-letra-40);
+  font-weight: 700;
+}
+.posicion {
+  min-width: 90px;
+}
+/* Podio (solo con más de 0 puntos, empatados incluidos): la fila lleva la clase y colorea posición, nombre, puntos y "pts". */
+.fila.podio-1 {
+  --tv-podio: var(--tv-ouro);
+}
+.fila.podio-2 {
+  --tv-podio: var(--tv-prata);
+}
+.fila.podio-3 {
+  --tv-podio: var(--tv-bronce);
+}
+/* Fondo algo más claro y una franja de su color a la izquierda (sin mover el contenido) para separar el podio del resto. */
+.fila:is(.podio-1, .podio-2, .podio-3) {
+  --tv-fondo-fila: var(--tv-fondo-podio);
+  box-shadow: inset 8px 0 0 var(--tv-podio);
+}
+.fila.podio-1 :is(.posicion, .nombre, .numero, .pts),
+.fila.podio-2 :is(.posicion, .nombre, .numero, .pts),
+.fila.podio-3 :is(.posicion, .nombre, .numero, .pts) {
+  color: var(--tv-podio);
+}
+/* El destello anima el color de la fila: durante él, el texto del podio lo hereda para seguir legible sobre el naranja. */
+.fila.destella :is(.posicion, .nombre, .numero, .pts) {
+  color: inherit;
+}
+.nombre {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.puntos {
+  white-space: nowrap;
+}
+.pts {
+  font-size: var(--tv-letra-24);
+  font-weight: 600;
+  color: var(--tv-suave);
+}
+.cortinilla {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-4);
+  padding: 0 var(--tv-esp-lateral);
+  text-align: center;
+}
+.pantalla-logo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.marca-grande {
+  font-size: var(--marca-grande);
+  font-weight: 700;
+  line-height: 1;
+}
+.marca-grande > span {
+  color: var(--tv-verde);
+}
+.cortinilla-categoria {
+  font-size: var(--tv-letra-160);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tv-verde);
+  overflow-wrap: anywhere;
+}
+.cortinilla-competicion {
+  font-size: var(--tv-letra-56);
+  font-weight: 600;
+  color: var(--tv-suave);
+}
+/* Las animaciones solo existen con la clase "animada": con "reducir movimiento" no se pone (RF23, C6, C9). */
+.cortinilla.animada,
+.pantalla-logo.animada {
+  animation: entrada-cortinilla 400ms ease-out;
+}
+h2.animada {
+  animation: fundido 400ms ease-out;
+}
+h2.animada.alterna {
+  animation-name: fundido-alterno;
+}
+/* Entrada de la página (D74, RF33): las filas suben una tras otra; la clase solo está mientras dura (sin reducir movimiento). */
+.filas.entrada .fila {
+  animation: entrada-fila 300ms ease-out both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+.fila.entra {
+  animation: fundido 300ms ease-out;
+}
+.fila.destella {
+  animation: destello 2s ease-out;
+}
+@keyframes fundido {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fundido-alterno {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes entrada-fila {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes entrada-cortinilla {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes destello {
+  0%,
+  30% {
+    background: var(--tv-naranja);
+    color: var(--tv-fondo);
+  }
+  100% {
+    background: var(--tv-fondo-fila, var(--tv-tarjeta));
+  }
+}
+.controles {
+  position: fixed;
+  right: var(--esp-8);
+  bottom: 0;
+  display: flex;
+  gap: var(--esp-4);
+}
+.controles.ocultos {
+  opacity: 0;
+  pointer-events: none;
+}
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--alto-tactil);
+  padding: 0 var(--esp-6);
+  border: 1px solid var(--tv-suave);
+  border-radius: var(--radio-pequeno);
+  background: var(--tv-tarjeta);
+  color: var(--tv-texto);
+  font: inherit;
+  font-size: var(--tv-letra-22);
+  text-decoration: none;
+  cursor: pointer;
+}

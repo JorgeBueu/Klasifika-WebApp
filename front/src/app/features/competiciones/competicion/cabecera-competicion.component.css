@@ -1,0 +1,16 @@
+header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--letra-pantalla);
+}
+
+.fecha {
+  margin: 0;
+  color: var(--texto-suave);
+  font-weight: 600;
+}

@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasifika · San Granito 2027 · Parellas (boceto B20)</title>
+<!-- Boceto B20: Parellas de San Granito 2027 ("Inscrición aberta"), co estilo do B18. 24 equipos ficticios.
+     Proba: + Novo equipo; busca e filtros; ⋯ de cada fila; ?novo abre o formulario; ?creado amosa o aviso de equipo creado. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#2a2a2e;font-family:Barlow,sans-serif;color:#17212b}
+.marco{position:relative;min-height:100vh;display:flex}
+/* Combinación elixida: grafito deportivo (fondo grafito, franxa Sky Blue e franxa lima). */
+.marco{--base:#2a2a2e;--faceta1:#2d2d32;--faceta2:#262629;--xunta:rgba(0,0,0,.3);--tnut:rgba(0,0,0,.5);--franxa1:#2d8ebc;--franxa2:#b5d334;--titulo:#fff;--subtitulo:#dce3e8;--sombra-titulo:0 2px 10px rgba(0,0,0,.45);--rugosidade:.35;--boton-fondo:#fff;--boton-texto:#17212b;--sombra-taboa:0 14px 32px rgba(0,0,0,.35)}
+.muro{position:fixed;inset:0;z-index:0;overflow:hidden}
+/* Lenzo de tamaño fixo: paneis, franxas e T-nuts miden o mesmo en calquera pantalla. */
+.muro svg{position:absolute;top:0;left:0;width:2560px;height:1440px;display:block}
+/* Rugosidade: baldosa calculada unha vez (generar_textura.py); o navegador só a repite. */
+.rugosidade{position:absolute;inset:0;pointer-events:none;background:url(textura-muro.webp) repeat;background-size:128px 128px;opacity:var(--rugosidade)}
+.media{--rugosidade:.7 !important}
+.marcada{--rugosidade:1 !important}
+aside{position:sticky;top:0;z-index:1;flex:0 0 216px;box-sizing:border-box;height:100vh;align-self:flex-start;background:rgba(19,23,21,.94);color:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:4px;box-shadow:6px 0 24px rgba(0,0,0,.35)}
+.marca{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px}
+/* "fika" do logo en lima, o mesmo da franxa. */
+.marca span{color:#b5d334}
+.cab-barra{display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 12px}
+.org{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;color:#dce3e8;padding:4px 12px 20px}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:#dce3e8;text-decoration:none;font-weight:600;white-space:nowrap;font:inherit;font-weight:600;background:transparent;border:0;cursor:pointer;width:100%;box-sizing:border-box}
+.nav:hover{background:rgba(255,255,255,.08)}
+/* Enlace activo: branco con texto escuro, coma o botón "Nova competición". */
+.nav.on{background:#fff;color:#17212b}
+.ib{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:8px;color:#b8c3cc;cursor:pointer}
+.ib:hover{background:rgba(255,255,255,.08);color:#fff}
+.pe{margin-top:auto;border-top:1px solid #3b4a58;padding-top:12px}
+/* Barra pregada: 64 px, só iconas (o nome vai no title). */
+.pregada aside{flex-basis:64px}
+.pregada .texto,.pregada .org,.pregada .marca-longa{display:none}
+.marca-curta{display:none}
+.pregada .marca-curta{display:block}
+.pregada .cab-barra{flex-direction:column;padding:0;gap:4px}
+.pregada .nav{justify-content:center;padding:0;width:40px;margin:0 auto}
+.pregada .xirar{transform:rotate(180deg)}
+main{position:relative;z-index:1;flex:1 1 auto;min-width:0;box-sizing:border-box;padding:32px 40px 48px;display:flex;flex-direction:column;gap:36px}
+.cabeceira{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+/* Título da páxina: mesma letra que as seccións e o logo (Barlow Condensed), máis grande para marcar a xerarquía. */
+h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:700;color:var(--titulo);text-shadow:var(--sombra-titulo)}
+.boton-claro{font:inherit;font-weight:700;background:var(--boton-fondo);color:var(--boton-texto);border:0;border-radius:8px;padding:0 20px;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.seccion{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;color:var(--titulo);font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;text-shadow:var(--sombra-titulo)}
+.seccion span{font-family:Barlow,sans-serif;font-size:16px;font-weight:600;color:var(--subtitulo)}
+.taboa{background:#fff;border:1px solid #dfe4ea;border-radius:10px;overflow:hidden;box-shadow:var(--sombra-taboa)}
+.fila{display:grid;align-items:center;gap:16px;padding:0 20px;min-height:60px;border-top:1px solid #dfe4ea;text-decoration:none;color:#17212b}
+a.fila:hover{background:#f4f6f7}
+.fila.cab{min-height:40px;font-size:13px;font-weight:600;color:#5f6b78;border-top:0}
+/* As dúas táboas usan as mesmas columnas para que queden aliñadas. */
+.activa,.final{grid-template-columns:minmax(0,2.6fr) minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr) 24px}
+.final .dobre{grid-column:span 2}
+/* Primeira columna sen negra (coma o resto das celas). */
+.nome{font-weight:400}
+.suave{color:#5f6b78}
+.data{font-variant-numeric:tabular-nums}
+.baleiro{display:none;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 20px}
+.sen-activas .baleiro{display:flex}
+.sen-activas .con-activas{display:none}
+/* Formulario "Nova competición" despregable baixo a cabeceira (en vez de diálogo). Panel branco coma as táboas.
+   Desprégase animando grid-template-rows (0fr -> 1fr): barato, sen medir alturas con JS. */
+.despregable{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.despregable.aberto{grid-template-rows:1fr}
+.despregable>div{overflow:hidden}
+.nova-seccion{padding-top:28px}
+.bloque-nova{background:#fff;border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.35);padding:20px 20px 18px;display:flex;flex-direction:column;gap:14px;color:#17212b}
+.fila-form{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo.nome-campo{flex:2 1 280px}
+.campo.data-campo{flex:1 1 180px}
+.campo label{font-size:14px;line-height:18px;font-weight:600;color:#2d3742}
+.campo input{font:inherit;font-size:16px;min-height:44px;box-sizing:border-box;padding:0 12px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.campo input:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.campo input[aria-invalid="true"]{border-color:#b42318}
+.erro{display:none;margin:0;font-size:14px;color:#b42318}
+.erro.visible{display:block}
+/* Os botóns van na mesma liña que os campos, aliñados coas caixas (non coas etiquetas). */
+.botons{display:flex;gap:10px;padding-top:24px;margin-left:auto}
+/* "Cancelar": texto gris (#5f6b78, o mesmo das cifras suaves da táboa; 5,4:1) para que pese menos que "Crear". Ao pasar o rato escurece. */
+.boton-secundario{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #c4ccd4;background:#fff;color:#5f6b78;cursor:pointer}
+.boton-secundario:hover{background:#f4f6f7;color:#17212b}
+/* "Crear competición": Sky Blue escurecido un 15 % (#2679a0, 4,9:1 co branco), o mesmo azul que o contorno dos campos activos. */
+.boton-principal{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:8px;border:0;background:#2679a0;color:#fff;cursor:pointer;white-space:nowrap}
+.boton-principal:hover{background:#226a8d}
+/* Co bloque aberto o botón escóndese (visibility: segue ocupando o seu sitio e a cabeceira non salta). */
+.boton-claro[aria-expanded="true"]{visibility:hidden}
+/* Botóns sen negra (peso medio, 500) e sen sombra: ningún botón "flota" por riba das táboas. */
+.boton-claro,.boton-principal,.boton-secundario,.boton,.boton-perigo,.menu [role="menuitem"]{font-weight:500}
+.boton-claro{box-shadow:none}
+/* Botóns da cabeceira (Gardar, cambio de estado, Novo equipo…): peso normal, 400. Con 500 seguían parecendo en negra. */
+.cabeceira .boton-claro,.cabeceira .boton-principal{font-weight:400}
+/* ---- Interior da competición (B18) ---- */
+/* "Competicións" é o pai: sen fondo, pero co texto branco para indicar que estás dentro. */
+.nav.pai{color:#fff}
+.subnav{display:flex;flex-direction:column;gap:2px;margin:2px 0 10px 10px;padding-left:8px;border-left:1px solid #3b4a58}
+.subnav .comp{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;color:#fff;padding:6px 12px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subnav .nav{min-height:40px;font-weight:500;padding:0 10px;gap:10px}
+.subnav .nav.on{font-weight:600}
+.pregada .subnav{margin:4px 0 8px;padding:6px 0 0;border-left:0;border-top:1px solid #3b4a58}
+.pregada .subnav .comp{display:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;color:#dce3e8;font-size:16px;font-variant-numeric:tabular-nums}
+.estado-actual{font-weight:700;color:#fff}
+.panel{background:#fff;border-radius:10px;box-shadow:var(--sombra-taboa);padding:20px;color:#17212b}
+.grella{display:grid;gap:16px 20px;align-items:start}
+.tres{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+.catro{grid-template-columns:repeat(4,minmax(0,1fr))}
+.campo select{font:inherit;font-size:16px;min-height:44px;box-sizing:border-box;padding:0 12px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.campo select:disabled{background:#f4f6f7;color:#5f6b78}
+.campo select:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.axuda{margin:0;font-size:13px;line-height:1.4;color:#5f6b78}
+/* "Empezar competición" (e "Abrir inscricións", "Finalizar"): a acción importante, en lima co texto escuro (9,6:1). */
+.boton-lima{background:#b5d334;color:#17212b}
+.boton-lima:hover{background:#a7c230}
+.numero-probas input{max-width:120px}
+.subtitulo-niveis{margin:6px 0 0;font-size:14px;font-weight:600;color:#2d3742}
+.niveis{display:flex;flex-direction:column}
+.niveis .nivel:first-child{border-top:0}
+.botons-niveis{display:flex;gap:10px;flex-wrap:wrap}
+.boton-secundario.pequeno{min-height:40px;padding:0 14px;font-size:15px}
+.boton-secundario:disabled{opacity:.45;cursor:not-allowed}
+.exemplo{margin:0;padding:10px 12px;border-radius:8px;background:#f4f6f7;color:#2d3742;font-size:14px}
+.nivel{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid #eef1f4}
+.pts-campo{display:flex;align-items:center;gap:8px;color:#5f6b78;font-size:14px}
+.pts-campo input{font:inherit;font-size:16px;width:84px;min-height:40px;box-sizing:border-box;padding:0 10px;text-align:right;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;font-variant-numeric:tabular-nums}
+.pts-campo input:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.ib-claro{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:8px;color:#5f6b78;cursor:pointer}
+.ib-claro:hover{background:#f4f6f7;color:#17212b}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Vermello só para o que borra: texto e borde vermellos, sen recheo (o diálogo de confirmación leva o botón cheo). */
+.boton-perigo{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #b42318;background:#fff;color:#b42318;cursor:pointer}
+.boton-perigo:hover{background:#fdecea}
+@media (max-width:1100px){
+  .tres{grid-template-columns:1fr 1fr}
+  .tres .campo:first-child{grid-column:1/-1}
+  .catro{grid-template-columns:1fr 1fr}
+}
+/* Separación única: 36 px entre seccións (gap de main) e 10 px entre título e panel (.seccion). */
+.tarxeta{display:flex;flex-direction:column;gap:14px}
+.tarxeta .botons-niveis{margin-top:auto;padding-top:4px}
+/* Accións da cabeceira. */
+.accions-cabeceira{display:flex;align-items:center;gap:10px}
+.boton-principal:disabled{background:#4b5a66;color:#c4ccd4;cursor:not-allowed}
+.menu-mais{position:relative}
+.boton-mais{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.boton-mais:hover,.boton-mais[aria-expanded="true"]{background:rgba(255,255,255,.22)}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:3;min-width:230px;padding:6px;border-radius:10px;background:#fff;box-shadow:0 14px 32px rgba(0,0,0,.4)}
+.menu[hidden]{display:none}
+.menu [role="menuitem"]{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;font:inherit;font-weight:400;color:#17212b;text-align:left;cursor:pointer}
+/* Opcións dos menús: sen negra e iluminadas ao pasar o rato ou co teclado. */
+.menu [role="menuitem"]:hover,.menu [role="menuitem"]:focus-visible{background:#eef1f4;outline:none}
+/* "Eliminar…" ilumínase en vermello claro (a regra gris de arriba gañaba por ser máis específica). */
+.menu [role="menuitem"].menu-perigo:hover,.menu [role="menuitem"].menu-perigo:focus-visible{background:#fdecea}
+.menu-perigo{color:#b42318}
+.menu-perigo:hover,.menu-perigo:focus{background:#fdecea;outline:none}
+.cat-campo{position:relative}
+.cat-campo input{width:100%;font:inherit;font-size:16px;min-height:44px;box-sizing:border-box;padding:0 44px 0 12px;border:1px solid #c4ccd4;border-radius:8px;color:#17212b;background:#fff}
+.cat-campo input:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.quitar-cat{position:absolute;top:2px;right:2px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:#5f6b78;cursor:pointer}
+.quitar-cat:hover{background:#fdecea;color:#b42318}
+/* Catro tarxetas en dúas filas; dentro de cada fila, todas da mesma altura (botóns e exemplo pegados abaixo). */
+.fila-seccions{display:grid;gap:20px;align-items:stretch}
+.datos-cats{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.metades{grid-template-columns:1fr 1fr}
+.fila-seccions>section{display:flex;flex-direction:column;min-width:0}
+.fila-seccions>section>.panel{flex:1 1 auto}
+.dous{grid-template-columns:1fr 1fr}
+.dous .enteiro{grid-column:1/-1}
+/* Categorías: lista vertical, un campo debaixo doutro, coa × dentro á dereita. */
+.cats-lista{display:flex;flex-direction:column;gap:10px}
+.seccion .gardado{margin-left:10px;font-family:Barlow,sans-serif;font-size:15px;font-weight:600;color:#b5d334;text-shadow:none}
+@media (max-width:1100px){.datos-cats,.metades{grid-template-columns:1fr;gap:36px}}
+/* Aviso sen categorías: gris, coma o recadro do exemplo de Bloques e Vías, para que non chame a atención. */
+.aviso-baleiro{margin:0;padding:10px 12px;border-radius:8px;background:#f4f6f7;color:#2d3742;font-size:14px;line-height:1.4}
+.aviso-baleiro[hidden]{display:none}
+/* ---- Formato de táboa en Datos básicos (coma Activas e Finalizadas) ---- */
+.taboa-tarxeta{display:flex;flex-direction:column;flex:1 1 auto}
+.fila-seccions>section>.taboa{flex:1 1 auto}
+.un-col{grid-template-columns:minmax(0,1fr)}
+.arriba-taboa{padding:20px 20px 18px}
+.fila.cab.con-liña{border-top:1px solid #dfe4ea}
+.puntos-col{grid-template-columns:minmax(0,1fr) 124px}
+/* Pé sen liña: a última fila mide coma as demais e o espazo libre ata os botóns queda en branco. */
+.pe-taboa{margin-top:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+/* A última fila de cada táboa cérrase coa súa liña, igual que as demais; despois, sen máis liñas. */
+.taboa-tarxeta [role="group"] > .fila:last-child,.taboa-tarxeta [role="list"] > .fila:last-child{border-bottom:1px solid #dfe4ea}
+/* Táboa de puntos dentro da tarxeta de Bloques/Vías: mesmo formato que as táboas, sen sombra (vai dentro dun panel). */
+.taboa-interior{box-shadow:none}
+.pe-tarxeta{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding-top:6px}
+/* ---- Parellas (B20) ---- */
+.titulo-con-accion{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 10px}
+.titulo-con-accion .seccion{margin:0}
+.pequeno-claro{min-height:40px;padding:0 16px}
+.boton-claro[aria-expanded="true"]{visibility:hidden}
+.despregable{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.despregable.aberto{grid-template-rows:1fr}
+.despregable>div{overflow:hidden}
+.bloque-novo{margin-bottom:16px}
+.fila-form{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.nome-campo{flex:2 1 260px}
+.cat-campo-novo{flex:1 1 200px}
+.botons-form{display:flex;gap:10px;padding-top:24px;margin-left:auto}
+.boton-secundario{color:#5f6b78}
+.creado{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 16px;border-radius:10px;background:#f4f6f7;color:#17212b;font-weight:600}
+.creado[hidden]{display:none}
+.creado-accions{display:flex;gap:8px}
+.panel-equipos{display:flex;flex-direction:column;gap:16px}
+/* Sen recorte: o menú ⋯ das últimas filas pode saír por baixo da táboa. */
+.panel-equipos .taboa-interior{overflow:visible}
+.ferramentas{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ferramentas .busca{flex:1 1 260px;font:inherit;font-size:16px;min-height:40px;box-sizing:border-box;padding:0 12px;border:1px solid #c4ccd4;border-radius:8px}
+.ferramentas select{font:inherit;font-size:15px;min-height:40px;padding:0 10px;border:1px solid #c4ccd4;border-radius:8px;background:#fff;color:#17212b}
+.ferramentas input:focus,.ferramentas select:focus{outline:2px solid #2679a0;outline-offset:1px;border-color:#2679a0}
+.ferramentas .camisetas{margin-left:auto}
+/* Categoría e código co ancho que precisan; o resto, para o equipo e as dúas persoas. */
+/* Máis aire entre columnas (28 px) para que se distingan dun vistazo; cada persoa ocupa só o que precisa. */
+/* Cada columna ten o seu mínimo e o ancho que sobra repártese entre todas (non só para Equipo). */
+.fila.eq{grid-template-columns:minmax(140px,1fr) minmax(92px,.55fr) minmax(198px,1.1fr) minmax(198px,1.1fr) minmax(206px,1fr) 40px;column-gap:28px}
+/* Persoa 1 e Persoa 2: toda a persoa (nome, talla e ▾) é un botón que abre o seu menú. A ▾ vese sempre;
+   ao pasar o rato ou co menú aberto leva fondo gris, coma as iconas do código. */
+.persoa-cela{position:relative;display:flex;min-width:0}
+/* Tres posicións fixas e xuntas: nome (104 px, o máis longo mide 101), talla (56 px, "Sen talla" mide 52) e ▾ ao lado.
+   O botón ocupa toda a cela, así que o fondo gris ao pasar o rato cobre a columna enteira. */
+.persoa-boton{display:grid;grid-template-columns:104px 56px 14px;column-gap:6px;align-items:baseline;align-content:center;width:auto;min-height:36px;margin-left:-8px;padding:0 8px;box-sizing:border-box;font:inherit;color:#17212b;background:none;border:0;border-radius:6px;cursor:pointer;text-align:left}
+.persoa-boton:hover,.persoa-boton[aria-expanded="true"]{background:#f4f6f7}
+.persoa-boton:focus-visible{outline:2px solid #2679a0;outline-offset:1px}
+.persoa-nome{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.talla{font-size:14px;color:#5f6b78;white-space:nowrap}
+.abaixo{color:#5f6b78;align-self:center;justify-self:end}
+.persoa-boton[aria-expanded="true"] .abaixo{transform:rotate(180deg)}
+.persoa-cela .menu{left:0;right:auto}
+.cat-mini{display:none}
+.eq-bloque{border-top:1px solid #dfe4ea}
+.eq-bloque .fila{border-top:0}
+.eq-bloque[hidden]{display:none}
+.eq-nome{display:flex;flex-direction:column}
+.codigo-cela{display:flex;align-items:center;gap:2px}
+/* Ancho fixo para o código (o máis longo posible, "WWW-WWW", mide 94 px): así as tres iconas quedan aliñadas en todas as filas. */
+.codigo-cela .codigo{flex:0 0 96px;margin-right:6px;white-space:nowrap}
+.ib-codigo{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:#5f6b78;cursor:pointer}
+.ib-codigo:hover{background:#f4f6f7;color:#17212b}
+.ib-codigo.whatsapp:hover{color:#1f8f4c}
+.ib-codigo.copiado{color:#2679a0}
+.fila.cab{border-top:0}
+.fila[hidden]{display:none}
+.codigo{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.falta{color:#b42318;font-weight:600}
+.menu-fila{position:relative;justify-self:end}
+.menu-equipo{top:calc(100% + 4px)}
+.sen-resultados{margin:0;padding:20px;color:#5f6b78}
+.sen-resultados[hidden]{display:none}
+.ligazon{font:inherit;border:0;background:none;padding:0;color:#2679a0;font-weight:600;cursor:pointer;text-decoration:underline}
+/* Ata 1420 px: a talla pasa baixo o nome da persoa (en liña non caben nome, talla e ▾ sen cortar nomes). */
+@media (max-width:1420px){
+  .fila.eq{grid-template-columns:minmax(0,1.2fr) 92px minmax(0,1fr) minmax(0,1fr) 206px 40px;column-gap:24px}
+  .persoa-boton{width:calc(100% + 8px);grid-template-columns:minmax(0,1fr) 14px;row-gap:0;padding-top:4px;padding-bottom:4px}
+  .persoa-nome{grid-column:1;grid-row:1}
+  .persoa-boton .talla{grid-column:1;grid-row:2;font-size:13px;line-height:1.2}
+  .abaixo{grid-column:2;grid-row:1 / 3}
+}
+/* Ata 1100 px: a categoría pasa baixo o nome do equipo, en gris, para que caiban as dúas persoas. */
+@media (max-width:1100px){
+  .fila.eq{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 200px 40px;column-gap:16px}
+  .cat-col{display:none}
+  .cat-mini{display:block;font-size:13px;color:#5f6b78}
+  /* A talla baixa debaixo do nome (coma a categoría baixo o equipo), para que o nome non se corte. */
+}
+</style>
+</head>
+<body>
+<div class="marco" id="marco">
+
+  <div class="muro" aria-hidden="true">
+    <svg width="2560" height="1440" viewBox="0 0 2560 1440">
+      <defs>
+        <pattern id="tnuts" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.9" fill="var(--tnut)"/><circle cx="30" cy="30" r="1.9" fill="var(--tnut)"/></pattern>
+      </defs>
+      <rect width="2560" height="1440" fill="var(--base)"/>
+      <!-- Facetas suaves: cambios de inclinación con luz desde arriba (máis claro arriba, algo máis escuro abaixo) -->
+      <polygon points="0,0 2560,0 2560,230 0,330" fill="var(--faceta1)"/>
+      <polygon points="0,930 2560,1010 2560,1440 0,1440" fill="var(--faceta2)"/>
+      <!-- Franxas de cor -->
+      <polyline points="-100,650 380,790 820,700 1200,850 1640,690 2100,510 2700,390" fill="none" stroke="var(--franxa2)" stroke-width="90" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <polyline points="-100,560 380,700 820,610 1200,760 1640,600 2700,880" fill="none" stroke="var(--franxa1)" stroke-width="120" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <!-- Xuntas dos paneis: cada liña vai de bordo a bordo, así que todas se cortan entre si e ningunha queda solta -->
+      <path d="M0 330L2560 230M0 930L2560 1010M640 0V1440M1280 0V1440M1920 0V1440" stroke="var(--xunta)" stroke-width="2" fill="none"/>
+      <rect width="2560" height="1440" fill="url(#tnuts)"/>
+    </svg>
+    <div class="rugosidade"></div>
+  </div>
+
+  <aside>
+    <div class="cab-barra">
+      <div class="marca marca-longa">Klasi<span>fika</span></div>
+      <div class="marca marca-curta">K<span>f</span></div>
+      <button type="button" class="ib" id="pregar" aria-label="Contraer a barra"><svg class="xirar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+    </div>
+    <div class="org">Bonobo</div>
+    <a href="#" class="nav pai" title="Competicións"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="texto">Competicións</span></a>
+    <!-- Navegación da competición aberta: os apartados do estado actual (apartadosDe en apartados.ts). -->
+    <nav class="subnav" aria-label="San Granito 2027">
+      <div class="comp" title="San Granito 2027">San Granito 2027</div>
+      <a href="#" class="nav" title="Datos básicos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="texto">Datos básicos</span></a>
+      <a href="#" class="nav" title="Vías e monitores"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span class="texto">Vías e monitores</span></a>
+      <a href="#" class="nav on" aria-current="page" title="Parellas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="texto">Parellas</span></a>
+      <a href="#" class="nav" title="Público"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="texto">Público</span></a>
+    </nav>
+    <a href="#" class="nav" title="Monitores"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="texto">Monitores</span></a>
+    <div class="pe">
+      <button type="button" class="nav" title="Pechar sesión"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="texto">Pechar sesión</span></button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Cabeceira compacta: unha liña de título e unha de datos; o cambio de estado á dereita. Substitúe a barra de estados non pulsable. -->
+    <div class="cabeceira">
+      <div>
+        <h1>San Granito 2027</h1>
+        <p class="meta"><span class="estado-actual">Inscrición aberta</span><span aria-hidden="true">·</span>19/06/2027<span aria-hidden="true">·</span>Por parellas<span aria-hidden="true">·</span>24 equipos</p>
+      </div>
+      <!-- Accións da competición, xuntas: Gardar (Datos e Probas), cambio de estado e máis accións (Eliminar). -->
+      <div class="accions-cabeceira">
+        <button type="button" class="boton-claro boton-lima"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Empezar competición</button>
+        <div class="menu-mais">
+          <button type="button" class="boton-mais" id="boton-mais" aria-label="Máis accións" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-mais"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+          <!-- Abre o diálogo de confirmación actual (dialogo-eliminar-competicion). Nunca en EN_CURSO. -->
+          <div class="menu" id="menu-mais" role="menu" hidden>
+            <button type="button" role="menuitem" class="menu-perigo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Eliminar competición</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parellas: unha soa táboa (formato de Activas) con busca e filtros na súa cabeceira.
+         "Novo equipo" desprégase coma "Nova competición". As accións de cada equipo van nun menú ⋯ (antes, cinco ligazóns por fila). -->
+    <section aria-labelledby="t-equipos">
+      <div class="titulo-con-accion">
+        <h2 class="seccion" id="t-equipos">Equipos <span id="num-equipos">24</span></h2>
+        <button type="button" class="boton-claro pequeno-claro" id="boton-novo">+ Novo equipo</button>
+      </div>
+
+      <div class="despregable" id="despregable"><div>
+        <form class="bloque-novo panel" id="form-novo" novalidate aria-label="Novo equipo">
+          <div class="fila-form">
+            <div class="campo nome-campo">
+              <label for="novo-nome">Nome do equipo</label>
+              <input id="novo-nome" type="text" autocomplete="off">
+            </div>
+            <div class="campo cat-campo-novo">
+              <label for="novo-cat">Categoría</label>
+              <select id="novo-cat"><option value="">Escolle unha categoría</option><option>Iniciación</option><option>Absoluta</option><option>Veteranos</option></select>
+            </div>
+            <div class="botons-form">
+              <button type="button" class="boton-secundario" id="cancelar-novo">Cancelar</button>
+              <button type="submit" class="boton-principal">Crear equipo</button>
+            </div>
+          </div>
+        </form>
+      </div></div>
+
+      <!-- Tras crear: o código e as accións para compartilo (parellas.creado). -->
+      <div class="creado" id="creado" role="status" hidden>
+        <span id="creado-texto"></span>
+        <span class="creado-accions"><button type="button" class="boton-secundario pequeno">Copiar código</button><button type="button" class="boton-secundario pequeno">Enviar por WhatsApp</button></span>
+      </div>
+
+      <!-- Coma Bloques e Vías: panel branco coa busca e os filtros arriba e a táboa como bloque propio, con borde e esquinas redondeadas. -->
+      <div class="panel panel-equipos">
+        <div class="ferramentas">
+          <input type="search" id="busca" class="busca" placeholder="Buscar equipo, persoa ou código" aria-label="Buscar equipo, persoa ou código" autocomplete="off">
+          <select id="f-cat" aria-label="Categoría"><option value="">Todas as categorías</option><option>Iniciación</option><option>Absoluta</option><option>Veteranos</option></select>
+          <select id="f-estado" aria-label="Estado"><option value="">Todos os estados</option><option value="completo">Completos</option><option value="prazas">Con prazas libres</option><option value="falta">Falta algunha talla</option></select>
+          <button type="button" class="boton-secundario pequeno camisetas">Camisetas (38)</button>
+        </div>
+        <div class="taboa taboa-interior">
+        <div class="fila cab eq" aria-hidden="true"><span>Equipo</span><span class="cat-col">Categoría</span><span>Persoa 1</span><span>Persoa 2</span><span>Código de equipo</span><span></span></div>
+        <div id="equipos">
+          <div class="eq-bloque" data-cat="Iniciación" data-estado="prazas" data-falta="0" data-busca="os do castro xsz-j9k">
+          <div class="fila eq">
+            <span class="eq-nome">Os do Castro<span class="cat-mini">Iniciación</span></span>
+            <span class="cat-col">Iniciación</span>
+            <span class="persoa-cela"><span class="suave">Praza libre</span></span>
+            <span class="persoa-cela"><span class="suave">Praza libre</span></span>
+            <span class="codigo-cela"><span class="codigo">XSZ-J9K</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Os do Castro"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Os do Castro"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Os do Castro"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Os do Castro" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Absoluta" data-estado="completo" data-falta="0" data-busca="pés de gato cj5-umj carla lago diego piñeiro">
+          <div class="fila eq">
+            <span class="eq-nome">Pés de Gato<span class="cat-mini">Absoluta</span></span>
+            <span class="cat-col">Absoluta</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Carla Lago" aria-label="Carla Lago, talla M: accións"><span class="persoa-nome">Carla Lago</span><span class="talla">Talla M</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Diego Piñeiro" aria-label="Diego Piñeiro, talla S: accións"><span class="persoa-nome">Diego Piñeiro</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">CJ5-UMJ</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Pés de Gato"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Pés de Gato"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Pés de Gato"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Pés de Gato" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Veteranos" data-estado="completo" data-falta="0" data-busca="magnesio fino fh8-hs5 elena rial fran otero">
+          <div class="fila eq">
+            <span class="eq-nome">Magnesio Fino<span class="cat-mini">Veteranos</span></span>
+            <span class="cat-col">Veteranos</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Elena Rial" aria-label="Elena Rial, talla L: accións"><span class="persoa-nome">Elena Rial</span><span class="talla">Talla L</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Fran Otero" aria-label="Fran Otero, talla XL: accións"><span class="persoa-nome">Fran Otero</span><span class="talla">Talla XL</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">FH8-HS5</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Magnesio Fino"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Magnesio Fino"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Magnesio Fino"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Magnesio Fino" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Iniciación" data-estado="completo" data-falta="1" data-busca="regleta brava 28x-vxc iria varela xoán castro">
+          <div class="fila eq">
+            <span class="eq-nome">Regleta Brava<span class="cat-mini">Iniciación</span></span>
+            <span class="cat-col">Iniciación</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Iria Varela" aria-label="Iria Varela, talla S: accións"><span class="persoa-nome">Iria Varela</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Xoán Castro" aria-label="Xoán Castro, talla sen talla: accións"><span class="persoa-nome">Xoán Castro</span><span class="talla">Sen talla</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">28X-VXC</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Regleta Brava"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Regleta Brava"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Regleta Brava"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Regleta Brava" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Absoluta" data-estado="completo" data-falta="0" data-busca="top ou nada 2by-rna lucía piñeiro martiño freire">
+          <div class="fila eq">
+            <span class="eq-nome">Top ou Nada<span class="cat-mini">Absoluta</span></span>
+            <span class="cat-col">Absoluta</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Lucía Piñeiro" aria-label="Lucía Piñeiro, talla XL: accións"><span class="persoa-nome">Lucía Piñeiro</span><span class="talla">Talla XL</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Martiño Freire" aria-label="Martiño Freire, talla XL: accións"><span class="persoa-nome">Martiño Freire</span><span class="talla">Talla XL</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">2BY-RNA</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Top ou Nada"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Top ou Nada"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Top ou Nada"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Top ou Nada" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Veteranos" data-estado="prazas" data-falta="0" data-busca="dous e ningún jew-9mw noa otero">
+          <div class="fila eq">
+            <span class="eq-nome">Dous e Ningún<span class="cat-mini">Veteranos</span></span>
+            <span class="cat-col">Veteranos</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Noa Otero" aria-label="Noa Otero, talla XL: accións"><span class="persoa-nome">Noa Otero</span><span class="talla">Talla XL</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><span class="suave">Praza libre</span></span>
+            <span class="codigo-cela"><span class="codigo">JEW-9MW</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Dous e Ningún"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Dous e Ningún"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Dous e Ningún"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Dous e Ningún" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Iniciación" data-estado="completo" data-falta="0" data-busca="os desplomados dp3-k82 paula castro roi bouzas">
+          <div class="fila eq">
+            <span class="eq-nome">Os Desplomados<span class="cat-mini">Iniciación</span></span>
+            <span class="cat-col">Iniciación</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Paula Castro" aria-label="Paula Castro, talla M: accións"><span class="persoa-nome">Paula Castro</span><span class="talla">Talla M</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Roi Bouzas" aria-label="Roi Bouzas, talla M: accións"><span class="persoa-nome">Roi Bouzas</span><span class="talla">Talla M</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">DP3-K82</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Os Desplomados"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Os Desplomados"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Os Desplomados"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Os Desplomados" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Absoluta" data-estado="completo" data-falta="0" data-busca="cinta americana frz-eju sabela freire tomé area">
+          <div class="fila eq">
+            <span class="eq-nome">Cinta Americana<span class="cat-mini">Absoluta</span></span>
+            <span class="cat-col">Absoluta</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Sabela Freire" aria-label="Sabela Freire, talla S: accións"><span class="persoa-nome">Sabela Freire</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Tomé Area" aria-label="Tomé Area, talla S: accións"><span class="persoa-nome">Tomé Area</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">FRZ-EJU</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Cinta Americana"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Cinta Americana"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Cinta Americana"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Cinta Americana" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Veteranos" data-estado="completo" data-falta="0" data-busca="reunión express 9xa-r3e uxía iglesias vítor pazos">
+          <div class="fila eq">
+            <span class="eq-nome">Reunión Express<span class="cat-mini">Veteranos</span></span>
+            <span class="cat-col">Veteranos</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Uxía Iglesias" aria-label="Uxía Iglesias, talla S: accións"><span class="persoa-nome">Uxía Iglesias</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Vítor Pazos" aria-label="Vítor Pazos, talla M: accións"><span class="persoa-nome">Vítor Pazos</span><span class="talla">Talla M</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">9XA-R3E</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Reunión Express"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Reunión Express"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Reunión Express"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Reunión Express" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Iniciación" data-estado="completo" data-falta="0" data-busca="chapas e cordas ckr-65r alba bouzas bieito souto">
+          <div class="fila eq">
+            <span class="eq-nome">Chapas e Cordas<span class="cat-mini">Iniciación</span></span>
+            <span class="cat-col">Iniciación</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Alba Bouzas" aria-label="Alba Bouzas, talla L: accións"><span class="persoa-nome">Alba Bouzas</span><span class="talla">Talla L</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Bieito Souto" aria-label="Bieito Souto, talla XL: accións"><span class="persoa-nome">Bieito Souto</span><span class="talla">Talla XL</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">CKR-65R</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Chapas e Cordas"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Chapas e Cordas"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Chapas e Cordas"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Chapas e Cordas" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Absoluta" data-estado="prazas" data-falta="0" data-busca="as bloqueiras nan-f4j">
+          <div class="fila eq">
+            <span class="eq-nome">As Bloqueiras<span class="cat-mini">Absoluta</span></span>
+            <span class="cat-col">Absoluta</span>
+            <span class="persoa-cela"><span class="suave">Praza libre</span></span>
+            <span class="persoa-cela"><span class="suave">Praza libre</span></span>
+            <span class="codigo-cela"><span class="codigo">NAN-F4J</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de As Bloqueiras"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de As Bloqueiras"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de As Bloqueiras"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de As Bloqueiras" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Veteranos" data-estado="completo" data-falta="0" data-busca="ancoraxe n7t-bth eva pazos fiz rial">
+          <div class="fila eq">
+            <span class="eq-nome">Ancoraxe<span class="cat-mini">Veteranos</span></span>
+            <span class="cat-col">Veteranos</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Eva Pazos" aria-label="Eva Pazos, talla M: accións"><span class="persoa-nome">Eva Pazos</span><span class="talla">Talla M</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Fiz Rial" aria-label="Fiz Rial, talla XL: accións"><span class="persoa-nome">Fiz Rial</span><span class="talla">Talla XL</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">N7T-BTH</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Ancoraxe"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Ancoraxe"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Ancoraxe"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Ancoraxe" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Iniciación" data-estado="completo" data-falta="0" data-busca="mosquetón feliz 32s-ucm helena souto iago varela">
+          <div class="fila eq">
+            <span class="eq-nome">Mosquetón Feliz<span class="cat-mini">Iniciación</span></span>
+            <span class="cat-col">Iniciación</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Helena Souto" aria-label="Helena Souto, talla M: accións"><span class="persoa-nome">Helena Souto</span><span class="talla">Talla M</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Iago Varela" aria-label="Iago Varela, talla M: accións"><span class="persoa-nome">Iago Varela</span><span class="talla">Talla M</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">32S-UCM</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Mosquetón Feliz"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Mosquetón Feliz"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Mosquetón Feliz"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Mosquetón Feliz" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Absoluta" data-estado="completo" data-falta="0" data-busca="os aseguradores pmx-dkj laura lago manuel piñeiro">
+          <div class="fila eq">
+            <span class="eq-nome">Os Aseguradores<span class="cat-mini">Absoluta</span></span>
+            <span class="cat-col">Absoluta</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Laura Lago" aria-label="Laura Lago, talla L: accións"><span class="persoa-nome">Laura Lago</span><span class="talla">Talla L</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Manuel Piñeiro" aria-label="Manuel Piñeiro, talla S: accións"><span class="persoa-nome">Manuel Piñeiro</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">PMX-DKJ</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Os Aseguradores"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Os Aseguradores"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Os Aseguradores"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Os Aseguradores" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Veteranos" data-estado="completo" data-falta="0" data-busca="volume zero rrk-tdv nerea rial pablo otero">
+          <div class="fila eq">
+            <span class="eq-nome">Volume Zero<span class="cat-mini">Veteranos</span></span>
+            <span class="cat-col">Veteranos</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Nerea Rial" aria-label="Nerea Rial, talla S: accións"><span class="persoa-nome">Nerea Rial</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Pablo Otero" aria-label="Pablo Otero, talla L: accións"><span class="persoa-nome">Pablo Otero</span><span class="talla">Talla L</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">RRK-TDV</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Volume Zero"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Volume Zero"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Volume Zero"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Volume Zero" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Iniciación" data-estado="prazas" data-falta="0" data-busca="romeu 8kg-73s raquel varela">
+          <div class="fila eq">
+            <span class="eq-nome">Romeu<span class="cat-mini">Iniciación</span></span>
+            <span class="cat-col">Iniciación</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Raquel Varela" aria-label="Raquel Varela, talla S: accións"><span class="persoa-nome">Raquel Varela</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><span class="suave">Praza libre</span></span>
+            <span class="codigo-cela"><span class="codigo">8KG-73S</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Romeu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Romeu"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Romeu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Romeu" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Absoluta" data-estado="completo" data-falta="0" data-busca="presa fácil vbn-4gk tania piñeiro uxío freire">
+          <div class="fila eq">
+            <span class="eq-nome">Presa Fácil<span class="cat-mini">Absoluta</span></span>
+            <span class="cat-col">Absoluta</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Tania Piñeiro" aria-label="Tania Piñeiro, talla S: accións"><span class="persoa-nome">Tania Piñeiro</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Uxío Freire" aria-label="Uxío Freire, talla S: accións"><span class="persoa-nome">Uxío Freire</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">VBN-4GK</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Presa Fácil"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Presa Fácil"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Presa Fácil"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Presa Fácil" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Veteranos" data-estado="completo" data-falta="1" data-busca="bocadillo de grao buq-q2r vera otero xiana iglesias">
+          <div class="fila eq">
+            <span class="eq-nome">Bocadillo de Grao<span class="cat-mini">Veteranos</span></span>
+            <span class="cat-col">Veteranos</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Vera Otero" aria-label="Vera Otero, talla S: accións"><span class="persoa-nome">Vera Otero</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Xiana Iglesias" aria-label="Xiana Iglesias, talla sen talla: accións"><span class="persoa-nome">Xiana Iglesias</span><span class="talla">Sen talla</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">BUQ-Q2R</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Bocadillo de Grao"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Bocadillo de Grao"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Bocadillo de Grao"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Bocadillo de Grao" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Iniciación" data-estado="completo" data-falta="0" data-busca="granito vivo 796-n2a adrián castro berta bouzas">
+          <div class="fila eq">
+            <span class="eq-nome">Granito Vivo<span class="cat-mini">Iniciación</span></span>
+            <span class="cat-col">Iniciación</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Adrián Castro" aria-label="Adrián Castro, talla S: accións"><span class="persoa-nome">Adrián Castro</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Berta Bouzas" aria-label="Berta Bouzas, talla M: accións"><span class="persoa-nome">Berta Bouzas</span><span class="talla">Talla M</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">796-N2A</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Granito Vivo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Granito Vivo"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Granito Vivo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Granito Vivo" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Absoluta" data-estado="completo" data-falta="0" data-busca="ruta 66 pg5-2m5 carme freire davide area">
+          <div class="fila eq">
+            <span class="eq-nome">Ruta 66<span class="cat-mini">Absoluta</span></span>
+            <span class="cat-col">Absoluta</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Carme Freire" aria-label="Carme Freire, talla M: accións"><span class="persoa-nome">Carme Freire</span><span class="talla">Talla M</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Davide Area" aria-label="Davide Area, talla M: accións"><span class="persoa-nome">Davide Area</span><span class="talla">Talla M</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">PG5-2M5</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Ruta 66"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Ruta 66"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Ruta 66"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Ruta 66" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Veteranos" data-estado="prazas" data-falta="0" data-busca="os do morrazo p57-cnb">
+          <div class="fila eq">
+            <span class="eq-nome">Os do Morrazo<span class="cat-mini">Veteranos</span></span>
+            <span class="cat-col">Veteranos</span>
+            <span class="persoa-cela"><span class="suave">Praza libre</span></span>
+            <span class="persoa-cela"><span class="suave">Praza libre</span></span>
+            <span class="codigo-cela"><span class="codigo">P57-CNB</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Os do Morrazo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Os do Morrazo"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Os do Morrazo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Os do Morrazo" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Iniciación" data-estado="completo" data-falta="0" data-busca="fisura 6ck-he9 icía bouzas lois souto">
+          <div class="fila eq">
+            <span class="eq-nome">Fisura<span class="cat-mini">Iniciación</span></span>
+            <span class="cat-col">Iniciación</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Icía Bouzas" aria-label="Icía Bouzas, talla M: accións"><span class="persoa-nome">Icía Bouzas</span><span class="talla">Talla M</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Lois Souto" aria-label="Lois Souto, talla S: accións"><span class="persoa-nome">Lois Souto</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">6CK-HE9</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Fisura"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Fisura"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Fisura"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Fisura" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Absoluta" data-estado="completo" data-falta="0" data-busca="panza de burro dhw-n6j maría area nuno lago">
+          <div class="fila eq">
+            <span class="eq-nome">Panza de Burro<span class="cat-mini">Absoluta</span></span>
+            <span class="cat-col">Absoluta</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="María Area" aria-label="María Area, talla XL: accións"><span class="persoa-nome">María Area</span><span class="talla">Talla XL</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Nuno Lago" aria-label="Nuno Lago, talla XL: accións"><span class="persoa-nome">Nuno Lago</span><span class="talla">Talla XL</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">DHW-N6J</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Panza de Burro"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Panza de Burro"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Panza de Burro"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Panza de Burro" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+          <div class="eq-bloque" data-cat="Veteranos" data-estado="completo" data-falta="0" data-busca="diedro fku-rg5 olalla pazos pedro rial">
+          <div class="fila eq">
+            <span class="eq-nome">Diedro<span class="cat-mini">Veteranos</span></span>
+            <span class="cat-col">Veteranos</span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Olalla Pazos" aria-label="Olalla Pazos, talla S: accións"><span class="persoa-nome">Olalla Pazos</span><span class="talla">Talla S</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="persoa-cela"><button type="button" class="persoa-boton mais-persoa" aria-haspopup="menu" aria-expanded="false" title="Pedro Rial" aria-label="Pedro Rial, talla XL: accións"><span class="persoa-nome">Pedro Rial</span><span class="talla">Talla XL</span><svg class="abaixo" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
+            <span class="codigo-cela"><span class="codigo">FKU-RG5</span>
+              <button type="button" class="ib-codigo" data-copiar title="Copiar código" aria-label="Copiar o código de Diedro"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+              <button type="button" class="ib-codigo whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp o código de Diedro"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></button>
+              <button type="button" class="ib-codigo" title="Cambiar código" aria-label="Cambiar o código de Diedro"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button></span>
+            <div class="menu-fila"><button type="button" class="ib-claro mais-fila" aria-label="Accións de Diedro" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+          </div>
+          </div>
+        </div>
+        <p class="sen-resultados" id="sen-resultados" hidden>Ningún equipo coincide coa busca nin cos filtros. <button type="button" class="ligazon" id="quitar-filtros">Quitar filtros</button></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menú ⋯ dos equipos: un só, que se move á fila que o abre. -->
+    <div class="menu menu-equipo" id="menu-equipo" role="menu" hidden>
+      <button type="button" role="menuitem">Editar equipo</button>
+      <button type="button" role="menuitem" class="menu-perigo">Eliminar equipo</button>
+    </div>
+    <!-- Menú ⋯ de cada persona: o PIN é de cada persoa, non do equipo. -->
+    <div class="menu menu-equipo" id="menu-persoa" role="menu" hidden>
+      <button type="button" role="menuitem">Editar nome e talla</button>
+      <button type="button" role="menuitem">Restablecer PIN</button>
+      <button type="button" role="menuitem" class="menu-perigo">Eliminar persoa</button>
+    </div>
+  </main>
+</div>
+<script>
+  const marco = document.getElementById('marco');
+  const pregar = document.getElementById('pregar');
+  pregar.addEventListener('click', () => {
+    const pregada = marco.classList.toggle('pregada');
+    pregar.setAttribute('aria-label', pregada ? 'Expandir a barra' : 'Contraer a barra');
+  });
+  const params = new URLSearchParams(location.search);
+  const rugosidade = params.get('rugosidade');
+  if (rugosidade === 'media' || rugosidade === 'marcada') marco.classList.add(rugosidade);
+
+  // ---- Menú ⋯ da cabeceira (Eliminar competición) ----
+  const botonMais = document.getElementById('boton-mais'), menu = document.getElementById('menu-mais');
+  function menuAberto(aberto) {
+    menu.hidden = !aberto; botonMais.setAttribute('aria-expanded', String(aberto));
+    if (aberto) menu.querySelector('[role="menuitem"]').focus();
+  }
+  botonMais.addEventListener('click', () => menuAberto(menu.hidden));
+  menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { menuAberto(false); botonMais.focus(); } });
+
+  // ---- Menús ⋯ de equipo e de persoa: un de cada, que se move á fila que o abre ----
+  let aberto = null;   // { menu, boton }
+  function pecharMenus(foco) {
+    if (!aberto) return;
+    aberto.menu.hidden = true; aberto.boton.setAttribute('aria-expanded', 'false');
+    if (foco) aberto.boton.focus();
+    aberto = null;
+  }
+  function conectar(selector, idMenu) {
+    const m = document.getElementById(idMenu);
+    document.querySelectorAll(selector).forEach((b) => b.addEventListener('click', () => {
+      const xa = aberto && aberto.boton === b; pecharMenus(false);
+      if (xa) return;
+      b.parentElement.appendChild(m); m.hidden = false; b.setAttribute('aria-expanded', 'true');
+      aberto = { menu: m, boton: b }; m.querySelector('[role="menuitem"]').focus();
+    }));
+    m.addEventListener('keydown', (e) => { if (e.key === 'Escape') pecharMenus(true); });
+    m.addEventListener('click', () => pecharMenus(true));
+  }
+  conectar('.mais-fila', 'menu-equipo');
+  conectar('.mais-persoa', 'menu-persoa');
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.menu-mais')) menuAberto(false);
+    if (!e.target.closest('.menu-fila, .persoa-cela')) pecharMenus(false);
+  });
+
+  // ---- Iconas do código: copiar cambia a ✓ un momento ----
+  const ICO_OK = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
+  document.querySelectorAll('[data-copiar]').forEach((b) => b.addEventListener('click', () => {
+    const antes = b.innerHTML, titulo = b.title;
+    b.innerHTML = ICO_OK; b.title = 'Copiado'; b.classList.add('copiado');
+    setTimeout(() => { b.innerHTML = antes; b.title = titulo; b.classList.remove('copiado'); }, 1500);
+  }));
+
+  // ---- Busca e filtros ----
+  const filasEq = [...document.querySelectorAll('#equipos .eq-bloque')];
+  const busca = document.getElementById('busca'), fCat = document.getElementById('f-cat'), fEstado = document.getElementById('f-estado');
+  function filtrar() {
+    const q = busca.value.trim().toLowerCase(); let vistos = 0;
+    filasEq.forEach((f) => {
+      const ok = (!q || f.dataset.busca.includes(q)) && (!fCat.value || f.dataset.cat === fCat.value) &&
+        (!fEstado.value || (fEstado.value === 'falta' ? f.dataset.falta === '1' : f.dataset.estado === fEstado.value));
+      f.hidden = !ok; if (ok) vistos++;   // f é o bloque do equipo (fila + persoas)
+    });
+    const filtrando = q || fCat.value || fEstado.value;
+    document.getElementById('num-equipos').textContent = filtrando ? vistos + ' de ' + filasEq.length : filasEq.length;
+    document.getElementById('sen-resultados').hidden = vistos > 0;
+  }
+  [busca, fCat, fEstado].forEach((c) => c.addEventListener('input', filtrar));
+  document.getElementById('quitar-filtros').addEventListener('click', () => { busca.value = ''; fCat.value = ''; fEstado.value = ''; filtrar(); busca.focus(); });
+
+  // ---- Novo equipo (despregable, coma "Nova competición") ----
+  const despregable = document.getElementById('despregable'), botonNovo = document.getElementById('boton-novo');
+  const nomeNovo = document.getElementById('novo-nome'), catNovo = document.getElementById('novo-cat');
+  function abrirNovo() { despregable.classList.add('aberto'); despregable.inert = false; botonNovo.setAttribute('aria-expanded', 'true'); nomeNovo.focus({ preventScroll: true }); }
+  function pecharNovo() { despregable.classList.remove('aberto'); despregable.inert = true; botonNovo.setAttribute('aria-expanded', 'false'); document.getElementById('form-novo').reset(); botonNovo.focus(); }
+  despregable.inert = true; botonNovo.setAttribute('aria-controls', 'despregable'); botonNovo.setAttribute('aria-expanded', 'false');
+  botonNovo.addEventListener('click', abrirNovo);
+  document.getElementById('cancelar-novo').addEventListener('click', pecharNovo);
+  despregable.addEventListener('keydown', (e) => { if (e.key === 'Escape') pecharNovo(); });
+  function amosarCreado(nome) {
+    document.getElementById('creado-texto').textContent = 'Creado «' + nome + '» · XK7-P3Q';
+    document.getElementById('creado').hidden = false;
+  }
+  document.getElementById('form-novo').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!nomeNovo.value.trim()) { nomeNovo.focus(); return; }
+    if (!catNovo.value) { catNovo.focus(); return; }
+    const nome = nomeNovo.value.trim(); pecharNovo(); amosarCreado(nome);
+  });
+  if (params.has('creado')) amosarCreado('Os do Castro');
+  if (params.has('novo')) abrirNovo();
+</script>
+</body>
+</html>

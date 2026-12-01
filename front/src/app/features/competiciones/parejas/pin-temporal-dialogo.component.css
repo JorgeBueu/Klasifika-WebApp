@@ -1,0 +1,26 @@
+/* El aspecto del diálogo es dialog.dialogo (styles.css); aquí solo su ancho máximo y el color de texto. */
+dialog.dialogo {
+  max-width: min(440px, calc(100vw - 32px));
+  color: var(--texto);
+}
+
+h2 {
+  margin: 0 0 var(--esp-2);
+  font-size: var(--letra-media);
+  color: var(--principal);
+}
+
+.pin {
+  margin: var(--esp-2) 0;
+  font-size: var(--cifra-pin);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.aviso {
+  margin: 0 0 var(--esp-4);
+  font-size: var(--letra-base);
+  line-height: 1.4;
+  color: var(--texto-suave);
+}

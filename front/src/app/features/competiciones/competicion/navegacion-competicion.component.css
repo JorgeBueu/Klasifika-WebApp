@@ -1,0 +1,44 @@
+/* Una sola fila con desplazamiento horizontal en un móvil estrecho (D6, RF17). */
+.pestanas {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--esp-1);
+  border-bottom: 1px solid var(--borde);
+  overflow-x: auto;
+}
+
+.pestana {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: var(--alto-tactil);
+  padding: 0 var(--esp-4);
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--texto-suave);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Pestañas solo visuales del borrador (V-1): sin foco, sin cursor de enlace y sin :hover. */
+ol.pestanas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li.pestana {
+  display: flex;
+  align-items: center;
+  cursor: default;
+}
+
+.pestana.inactiva {
+  opacity: 0.55;
+}
+
+.pestana.actual {
+  color: var(--principal);
+  border-bottom-color: var(--principal);
+}

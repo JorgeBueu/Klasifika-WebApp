@@ -1,0 +1,44 @@
+p {
+  margin: 0;
+}
+
+.cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+}
+
+.organizacion {
+  font-size: var(--letra-pequena);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+h1 {
+  margin: var(--esp-1) 0 var(--esp-2);
+  font-size: var(--letra-pantalla);
+  line-height: 1.15;
+  color: var(--principal);
+  overflow-wrap: anywhere;
+}
+
+.estado {
+  font-weight: 600;
+}
+
+.punto {
+  color: var(--acento);
+}
+
+.punto.gris {
+  color: var(--borde-campo);
+}
+
+.texto-estado,
+.texto-fin {
+  font-weight: 600;
+  line-height: 1.4;
+}

@@ -1,0 +1,37 @@
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--letra-base);
+}
+
+p {
+  margin: 0;
+}
+
+.bloque-ligazon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.suave {
+  color: var(--texto-suave);
+  font-size: var(--letra-pequena);
+}
+
+/* El borde, el radio y el fondo los da el campo global (styles.css); aquí solo el alto táctil y el ancho. */
+.direccion {
+  width: 100%;
+  min-height: var(--alto-tactil);
+  padding: 0 var(--esp-3);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}

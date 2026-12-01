@@ -1,0 +1,16 @@
+h2 {
+  margin: 0;
+  font-size: var(--letra-media);
+}
+
+.explicacion {
+  margin: 0;
+  color: var(--texto-suave);
+  line-height: 1.4;
+}
+
+.lembra-pin {
+  margin: 0;
+  font-weight: 700;
+  color: var(--principal);
+}
