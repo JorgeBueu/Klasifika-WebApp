@@ -8,17 +8,23 @@ Diseñada junto al Espazo de Escalada Bonobo (Bueu, Pontevedra), que ha validado
 
 ## Capturas
 
-| Clasificación en directo (móvil) | Registro de resultados (monitor) |
+Diseño de la nueva interfaz (bocetos del rediseño; la app actual todavía usa el estilo anterior).
+
+**Organizador (PC)**
+
+![Resultados en directo](docs/capturas/diseno-resultados.png)
+
+| Competiciones | Datos básicos |
 | --- | --- |
-| ![Clasificación en el móvil](docs/capturas/app-clasificacion-movil.png) | ![Registro de un bloque](docs/capturas/app-registro-bloque.png) |
+| ![Lista de competiciones](docs/capturas/diseno-competiciones.png) | ![Datos básicos de la competición](docs/capturas/diseno-datos-basicos.png) |
 
-**Diseño de la nueva interfaz** (bocetos del rediseño, todavía sin implementar):
+![Equipos inscritos](docs/capturas/diseno-parejas.png)
 
-![Resultados del organizador](docs/capturas/diseno-resultados.png)
+**Móvil: participante, monitor y público**
 
-| Participante | Monitor | Público |
-| --- | --- | --- |
-| ![](docs/capturas/diseno-movil-participante.png) | ![](docs/capturas/diseno-movil-monitor.png) | ![](docs/capturas/diseno-movil-publico.png) |
+| Vías | Clasificación | Monitor | Público |
+| --- | --- | --- | --- |
+| ![Vías del participante](docs/capturas/diseno-movil-vias.png) | ![Clasificación del participante](docs/capturas/diseno-movil-participante.png) | ![Registro del monitor](docs/capturas/diseno-movil-monitor.png) | ![Clasificación pública](docs/capturas/diseno-movil-publico.png) |
 
 ## Funcionalidades
 
