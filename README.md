@@ -2,7 +2,7 @@
 
 Aplicación web para gestionar competiciones de escalada: inscripción de equipos, registro de resultados desde el móvil por parte de los monitores y clasificación en directo para competidores y público.
 
-Diseñada junto al Espazo de Escalada Bonobo (Bueu, Pontevedra), que ha validado los diseños. Está prevista para estrenarse en su competición San Granito en junio de 2027.
+Diseñada en colaboración pro-bono con el Espazo de Escalada Bonobo (Bueu, Pontevedra) para sustituir el registro en papel por puntuación en tiempo real. El rocódromo ha validado los diseños y está prevista para estrenarse en su competición San Granito en junio de 2027.
 
 > La interfaz está en gallego, el idioma de la competición piloto.
 
@@ -36,6 +36,10 @@ Diseño de la nueva interfaz (bocetos del rediseño; la app actual todavía usa 
 - **Público:** pantalla de clasificación accesible por enlace, sin cuenta.
 - **Datos personales:** borrado de los datos de los participantes al terminar (RGPD).
 
+## Estado
+
+En pruebas locales y recogida de feedback con el organizador para implementar las mejoras de la Fase 2.
+
 ## Tecnologías
 
 | Parte | Tecnologías |
@@ -66,6 +70,6 @@ El modelo de datos está en [`modelo/`](modelo/).
 
 ## Autor
 
-Jorge García Freire — proyecto de fin de ciclo de Desarrollo de Aplicaciones Web (IES Chan do Monte, 2026).
+Jorge García Freire.
 
 © 2026 Jorge García Freire. Todos los derechos reservados. El código se publica para consulta; no está permitido reutilizarlo sin permiso.
